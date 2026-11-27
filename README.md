@@ -15,8 +15,8 @@ Requirements
 ------------
 
 * PHP ^8.5
-* league/glide ^4.2, installed by Composer with its dependencies. One of them,
-  intervention/image, needs the `mbstring` extension.
+* league/glide ^4.2, installed by Composer with its dependencies. Two of them need PHP
+  extensions: intervention/image needs `mbstring`, and league/flysystem needs `fileinfo`.
 
 This package only builds URLs. The Glide server that serves them processes the images, and needs:
 
