@@ -106,7 +106,7 @@ trait HasCrop
      *
      * @return $this
      */
-    public function cropToFocalPoint(int $width, int $height, int $x, int $y, float $zoom = null)
+    public function cropToFocalPoint(int $width, int $height, int $x, int $y, ?float $zoom = null)
     {
         $this->buildParams['w'] = $width;
         $this->buildParams['h'] = $height;

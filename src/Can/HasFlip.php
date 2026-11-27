@@ -34,7 +34,7 @@ trait HasFlip
      * @return $this
      * @throws InvalidFlipException
      */
-    public function flip(string $flip = null)
+    public function flip(?string $flip = null)
     {
         if ($flip !== Flip::BOTH &&
             $flip !== Flip::HORIZONTAL &&

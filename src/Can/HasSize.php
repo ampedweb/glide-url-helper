@@ -64,7 +64,7 @@ trait HasSize
      *
      * @return $this
      */
-    public function width(int $width = null)
+    public function width(?int $width = null)
     {
         $this->buildParams['w'] = $width;
 
@@ -84,7 +84,7 @@ trait HasSize
      *
      * @return $this
      */
-    public function height(int $height = null)
+    public function height(?int $height = null)
     {
         $this->buildParams['h'] = $height;
 
@@ -106,7 +106,7 @@ trait HasSize
      *
      * @return HasSize|\AmpedWeb\GlideUrl\FluentUrlBuilder
      */
-    public function size(int $width = null, int $height = null)
+    public function size(?int $width = null, ?int $height = null)
     {
         return $this->width($width)->height($height);
     }

@@ -45,7 +45,7 @@ trait HasOrientation
      * @return $this
      * @throws InvalidOrientationException
      */
-    public function orientation(string $orientation = null)
+    public function orientation(?string $orientation = null)
     {
         if ($orientation !== Rotate::AUTO &&
             $orientation !== Rotate::R0 &&

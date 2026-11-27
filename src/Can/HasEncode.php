@@ -23,7 +23,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder
      */
-    public function avif(int $quality = null)
+    public function avif(?int $quality = null)
     {
         $this->buildParams['fm'] = 'avif';
         return $this->quality($quality);
@@ -36,7 +36,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function gif(int $quality = null)
+    public function gif(?int $quality = null)
     {
         $this->buildParams['fm'] = 'gif';
         return $this->quality($quality);
@@ -49,7 +49,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function jpeg(int $quality = null)
+    public function jpeg(?int $quality = null)
     {
         $this->buildParams['fm'] = 'jpg';
         return $this->quality($quality);
@@ -62,7 +62,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function pjpeg(int $quality = null)
+    public function pjpeg(?int $quality = null)
     {
         $this->buildParams['fm'] = 'pjpg';
         return $this->quality($quality);
@@ -75,7 +75,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function png(int $quality = null)
+    public function png(?int $quality = null)
     {
         $this->buildParams['fm'] = 'png';
         return $this->quality($quality);
@@ -88,7 +88,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function webp(int $quality = null)
+    public function webp(?int $quality = null)
     {
         $this->buildParams['fm'] = 'webp';
         return $this->quality($quality);
@@ -101,7 +101,7 @@ trait HasEncode
      *
      * @return FluentUrlBuilder|HasEncode
      */
-    public function quality(int $quality = null)
+    public function quality(?int $quality = null)
     {
         unset($this->buildParams['q']);
 

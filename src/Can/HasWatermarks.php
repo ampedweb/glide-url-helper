@@ -62,7 +62,7 @@ trait HasWatermarks
      *
      * @return HasWatermarks
      */
-    public function mark(string $filename = null)
+    public function mark(?string $filename = null)
     {
         $this->buildParams['mark'] = $filename;
 
@@ -83,7 +83,7 @@ trait HasWatermarks
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markWidth(string $dimension = null)
+    public function markWidth(?string $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['markw']);
@@ -105,7 +105,7 @@ trait HasWatermarks
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markHeight(string $dimension = null)
+    public function markHeight(?string $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['markh']);
@@ -183,7 +183,7 @@ trait HasWatermarks
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markX(string $dimension = null)
+    public function markX(?string $dimension = null)
     {
         if ($dimension === null) {
             unset ($this->buildParams['markx']);
@@ -207,7 +207,7 @@ trait HasWatermarks
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markY(string $dimension = null)
+    public function markY(?string $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['marky']);
@@ -232,7 +232,7 @@ trait HasWatermarks
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markPad(string $dimension = null)
+    public function markPad(?string $dimension = null)
     {
         if ($dimension === null) {
             unset ($this->buildParams['markpad']);

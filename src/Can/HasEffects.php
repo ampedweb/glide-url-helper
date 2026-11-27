@@ -81,7 +81,7 @@ trait HasEffects
      * @return HasEffects
      * @throws InvalidFilterException
      */
-    public function filt(string $filter = null)
+    public function filt(?string $filter = null)
     {
         if ($filter !== Filter::GREYSCALE &&
             $filter !== Filter::SEPIA &&
@@ -116,7 +116,7 @@ trait HasEffects
      * @throws InvalidFilterException
      * @see HasEffects::filt()
      */
-    public function filter(string $filter = null)
+    public function filter(?string $filter = null)
     {
         return $this->filt($filter);
     }
