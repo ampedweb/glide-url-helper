@@ -3,7 +3,7 @@
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-use AmpedWeb\GlideUrl\Exceptions\InvalidFitException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
 use AmpedWeb\GlideUrl\Interfaces\Fit;
 use AmpedWeb\GlideUrl\Tests\TestCase;
@@ -91,7 +91,7 @@ class WatermarksTest extends TestCase
 
     public function testMarkFitThrowsExceptionIfInvalidParameterIsPassed()
     {
-        $this->expectException(InvalidFitException::class);
+        $this->expectException(InvalidMarkFitException::class);
 
         $this->glideUrl->markFit('foo');
     }

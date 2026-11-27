@@ -4,7 +4,6 @@
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
-use AmpedWeb\GlideUrl\Exceptions\InvalidFitException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
 use AmpedWeb\GlideUrl\Interfaces\Fit;
@@ -163,7 +162,7 @@ trait HasWatermarks
             $fit !== Fit::FILL_MAX &&
             $fit !== Fit::STRETCH
         ) {
-            throw new InvalidFitException();
+            throw new InvalidMarkFitException();
         }
 
         $this->buildParams['markfit'] = $fit;

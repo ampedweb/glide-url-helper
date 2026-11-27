@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   implicit nullable parameter deprecation raised by PHP 8.4 and later.
 - Tests no longer read the orientation static properties through the `HasOrientation` trait,
   which PHP deprecates.
+- `markFit()` now throws `InvalidMarkFitException`, as documented, instead of `InvalidFitException`.
+  Code that catches `InvalidFitException` around `markFit()` must catch `InvalidMarkFitException`
+  or `GlideUrlException` instead.
 
 ## [2.0.0] - 2025-03-23
 ### Changed
