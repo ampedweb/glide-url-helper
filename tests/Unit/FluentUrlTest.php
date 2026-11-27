@@ -6,7 +6,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Interfaces\Border;
 use AmpedWeb\GlideUrl\Interfaces\Filter;
-use AmpedWeb\GlideUrl\Interfaces\Fit;
+use AmpedWeb\GlideUrl\Enums\Fit;
 use AmpedWeb\GlideUrl\Interfaces\Rotate;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 use Stringable;
@@ -159,11 +159,11 @@ class FluentUrlTest extends TestCase
         $this->assertStringContainsString('/img/bar', $foo->url());
 
         // Fit
-        $foo->fit(Fit::CONTAIN);
-        $this->assertEquals(Fit::CONTAIN, $foo->getParams()['fit']);
+        $foo->fit(Fit::Contain);
+        $this->assertEquals(Fit::Contain->value, $foo->getParams()['fit']);
 
-        $foo->fit(Fit::CROP);
-        $this->assertEquals(Fit::CROP, $foo->getParams()['fit']);
+        $foo->fit(Fit::Crop);
+        $this->assertEquals(Fit::Crop->value, $foo->getParams()['fit']);
 
         // Encoding
         $foo->jpeg(50);
@@ -208,11 +208,11 @@ class FluentUrlTest extends TestCase
         $foo->crop(50, 50)->crop(25,75);
         $this->assertEquals(25, $foo->getParams()['w']);
         $this->assertEquals(75, $foo->getParams()['h']);
-        $this->assertEquals(Fit::CROP, $foo->getParams()['fit']);
+        $this->assertEquals(Fit::Crop->value, $foo->getParams()['fit']);
 
-        $foo->crop(12, 34)->fit(Fit::CONTAIN)->width(150)->height();
+        $foo->crop(12, 34)->fit(Fit::Contain)->width(150)->height();
         $this->assertEquals(150, $foo->getParams()['w']);
-        $this->assertEquals(Fit::CONTAIN, $foo->getParams()['fit']);
+        $this->assertEquals(Fit::Contain->value, $foo->getParams()['fit']);
         $this->assertArrayNotHasKey('h', $foo->getParams());
 
         // Width/Height/Size
@@ -259,8 +259,8 @@ class FluentUrlTest extends TestCase
         $foo->markAlpha(30)->markAlpha(75);
         $this->assertEquals(75, $foo->getParams()['markalpha']);
 
-        $foo->markFit(Fit::CROP)->markFit(Fit::CONTAIN);
-        $this->assertEquals(Fit::CONTAIN, $foo->getParams()['markfit']);
+        $foo->markFit(Fit::Crop)->markFit(Fit::Contain);
+        $this->assertEquals(Fit::Contain->value, $foo->getParams()['markfit']);
 
         $foo->markPad('3w')->markPad('4h');
         $this->assertEquals('4h', $foo->getParams()['markpad']);
@@ -274,7 +274,7 @@ class FluentUrlTest extends TestCase
 
     public function testCloningAGlideUrl(): void
     {
-        $foo = $this->glideUrl->setPath('foo')->width(45)->fit(Fit::CONTAIN)->jpeg();
+        $foo = $this->glideUrl->setPath('foo')->width(45)->fit(Fit::Contain)->jpeg();
         $bar = $foo->clone()->png()->width(120);
 
         $this->assertNotSame($foo, $bar);

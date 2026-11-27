@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidFitException;
-use AmpedWeb\GlideUrl\Interfaces\Fit;
+use AmpedWeb\GlideUrl\Enums\Fit;
 
 /**
  * This trait exposes image sizing functionality.
@@ -19,37 +19,23 @@ trait HasSize
     /**
      * Sets how the image is fitted to its target dimensions.
      *
-     * @param string $option This can be any of:
-     *                       - 'contain',
-     *                       - 'max',
-     *                       - 'fill',
-     *                       - 'stretch',
-     *                       - 'crop'.
-     *                       There are also the handy constants on the Fit interface which are acceptable:
-     *                       - Fit::CONTAIN,
-     *                       - Fit::MAX,
-     *                       - Fit::FILL,
-     *                       - FIT::FILL_MAX,
-     *                       - Fit::STRETCH,
-     *                       - Fit::CROP
+     * @param Fit|string $option A Fit case, or its value as a string:
+     *                           - Fit::Contain ('contain'),
+     *                           - Fit::Max ('max'),
+     *                           - Fit::Fill ('fill'),
+     *                           - Fit::FillMax ('fill-max'),
+     *                           - Fit::Stretch ('stretch'),
+     *                           - Fit::Crop ('crop')
      *
-     * @see \AmpedWeb\GlideUrl\Interfaces\Fit
+     * @see \AmpedWeb\GlideUrl\Enums\Fit
      *
      * @throws InvalidFitException
      */
-    public function fit(string $option): static
+    public function fit(Fit|string $option): static
     {
-        if ($option !== Fit::CONTAIN &&
-            $option !== Fit::CROP &&
-            $option !== Fit::FILL &&
-            $option !== Fit::MAX &&
-            $option !== Fit::FILL_MAX &&
-            $option !== Fit::STRETCH) {
-            throw new InvalidFitException();
-        }
+        $fit = Fit::tryParse($option) ?? throw new InvalidFitException();
 
-
-        $this->buildParams['fit'] = $option;
+        $this->buildParams['fit'] = $fit->value;
         return $this;
     }
 

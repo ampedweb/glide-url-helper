@@ -7,7 +7,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidFitException;
-use AmpedWeb\GlideUrl\Interfaces\Fit;
+use AmpedWeb\GlideUrl\Enums\Fit;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class SizeTest extends TestCase
@@ -21,43 +21,60 @@ class SizeTest extends TestCase
 
     public function testFitSetsCorrectContainValue(): void
     {
-        $this->glideUrl->fit(Fit::CONTAIN);
+        $this->glideUrl->fit(Fit::Contain);
         $this->assertEquals('contain', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitSetsCorrectMaxValue(): void
     {
-        $this->glideUrl->fit(Fit::MAX);
+        $this->glideUrl->fit(Fit::Max);
         $this->assertEquals('max', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitSetsCorrectFillMaxValue(): void
     {
-        $this->glideUrl->fit(Fit::FILL_MAX);
+        $this->glideUrl->fit(Fit::FillMax);
         $this->assertEquals('fill-max', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitSetsCorrectFillValue(): void
     {
-        $this->glideUrl->fit(Fit::FILL);
+        $this->glideUrl->fit(Fit::Fill);
         $this->assertEquals('fill', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitSetsCorrectStretchValue(): void
     {
-        $this->glideUrl->fit(Fit::STRETCH);
+        $this->glideUrl->fit(Fit::Stretch);
         $this->assertEquals('stretch', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitSetsCorrectCropValue(): void
     {
-        $this->glideUrl->fit(Fit::CROP);
+        $this->glideUrl->fit(Fit::Crop);
         $this->assertEquals('crop', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testFitParsesItsGlideValueIntoTheCase(): void
+    {
+        $this->assertSame(Fit::FillMax, Fit::tryParse('fill-max'));
+    }
+
+    public function testFitAcceptsTheGlideValueAsAString(): void
+    {
+        $this->glideUrl->fit('crop');
+        $this->assertSame('crop', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testFitStoresTheStringValueOfACase(): void
+    {
+        $this->glideUrl->fit(Fit::Crop);
+        $this->assertSame('crop', $this->glideUrl->getParams()['fit']);
     }
 
     public function testFitIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->fit(Fit::CROP));
+        $this->assertEquals($this->glideUrl, $this->glideUrl->fit(Fit::Crop));
     }
 
     public function testWidthSetsCorrectValue(): void

@@ -2,18 +2,21 @@
 
 declare(strict_types=1);
 
-namespace AmpedWeb\GlideUrl\Interfaces;
+namespace AmpedWeb\GlideUrl\Enums;
 
+use AmpedWeb\GlideUrl\Concerns\ParsesValue;
 
-interface Fit
+enum Fit: string
 {
+    use ParsesValue;
+
     /**
      * Default.  Resize the image to fit within the width and height boundaries without cropping,
      * distorting or altering the aspect ratio.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const string CONTAIN = 'contain';
+    case Contain = 'contain';
 
     /**
      * Resizes the image to fill the width and height boundaries and crops any excess image data. The
@@ -23,7 +26,7 @@ interface Fit
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      * @see \AmpedWeb\GlideInABox\Can\HasCrop
      */
-    const string CROP = 'crop';
+    case Crop = 'crop';
 
     /**
      * Resizes the image to fit within the width and height boundaries without cropping or distorting the
@@ -32,8 +35,7 @@ interface Fit
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const string FILL = 'fill';
-
+    case Fill = 'fill';
 
     /**
      * Resizes the image to fit within the width and height boundaries without cropping but up-scaling the image if it’s smaller.
@@ -42,7 +44,7 @@ interface Fit
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const string FILL_MAX = 'fill-max';
+    case FillMax = 'fill-max';
 
     /**
      * Resizes the image to fit within the width and height boundaries without cropping, distorting or
@@ -51,7 +53,7 @@ interface Fit
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const string MAX = 'max';
+    case Max = 'max';
 
     /**
      * Stretches the image to fit the constraining dimensions exactly. The resulting image will fill the
@@ -59,5 +61,5 @@ interface Fit
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const string STRETCH = 'stretch';
+    case Stretch = 'stretch';
 }

@@ -6,7 +6,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
-use AmpedWeb\GlideUrl\Interfaces\Fit;
+use AmpedWeb\GlideUrl\Enums\Fit;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class WatermarksTest extends TestCase
@@ -88,6 +88,18 @@ class WatermarksTest extends TestCase
             $this->glideUrl->markFit($fit);
             $this->assertEquals($fit, $this->glideUrl->getParams()['markfit']);
         }
+    }
+
+    public function testMarkFitStoresTheStringValueOfACase(): void
+    {
+        $this->glideUrl->markFit(Fit::Stretch);
+        $this->assertSame('stretch', $this->glideUrl->getParams()['markfit']);
+    }
+
+    public function testMarkFitDefaultsToContain(): void
+    {
+        $this->glideUrl->markFit();
+        $this->assertSame('contain', $this->glideUrl->getParams()['markfit']);
     }
 
     public function testMarkFitThrowsExceptionIfInvalidParameterIsPassed(): void
