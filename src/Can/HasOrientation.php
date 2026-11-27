@@ -29,7 +29,7 @@ trait HasOrientation
      *
      * If $orientation is not passed, or `null` is passed, the orientation Glide parameter is removed
      *
-     * @param string|null $orientation One of:
+     * @param int|string|null $orientation One of:
      *                            - 'auto'
      *                            - '0'
      *                            - '90'
@@ -45,21 +45,24 @@ trait HasOrientation
      * @return $this
      * @throws InvalidOrientationException
      */
-    public function orientation(?string $orientation = null)
+    public function orientation(int|string|null $orientation = null)
     {
-        if ($orientation !== Rotate::AUTO &&
-            $orientation !== Rotate::R0 &&
-            $orientation !== Rotate::R90 &&
-            $orientation !== Rotate::R180 &&
-            $orientation !== Rotate::R270 &&
-            $orientation !== null
+        // The Rotate constants are strings, so documented integers such as 90 are compared in string form.
+        $rotation = is_int($orientation) ? (string) $orientation : $orientation;
+
+        if ($rotation !== Rotate::AUTO &&
+            $rotation !== Rotate::R0 &&
+            $rotation !== Rotate::R90 &&
+            $rotation !== Rotate::R180 &&
+            $rotation !== Rotate::R270 &&
+            $rotation !== null
         ) {
             throw new InvalidOrientationException();
         }
 
-        $this->buildParams['or'] = $orientation;
+        $this->buildParams['or'] = $rotation;
 
-        if ($orientation === null) {
+        if ($rotation === null) {
             unset($this->buildParams['or']);
         }
 

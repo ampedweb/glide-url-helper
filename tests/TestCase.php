@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace AmpedWeb\GlideUrl\Tests;
 
 use AmpedWeb\GlideUrl\FluentUrlBuilder;

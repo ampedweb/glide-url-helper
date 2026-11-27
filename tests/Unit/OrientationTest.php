@@ -1,5 +1,6 @@
 <?php
 
+declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
@@ -53,6 +54,20 @@ class OrientationTest extends TestCase
     {
         $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_270);
         $this->assertEquals('270', $this->glideUrl->getParams()['or']);
+    }
+
+    public function testOrientationAcceptsDocumentedIntegersAndStoresThemAsStrings()
+    {
+        foreach ([0 => '0', 90 => '90', 180 => '180', 270 => '270'] as $degrees => $expected) {
+            $this->glideUrl->orientation($degrees);
+            $this->assertSame($expected, $this->glideUrl->getParams()['or']);
+        }
+    }
+
+    public function testOrientationRejectsAnUnsupportedInteger()
+    {
+        $this->expectException(InvalidOrientationException::class);
+        $this->glideUrl->orientation(45);
     }
 
     public function testOrientationCanBeRemoved()

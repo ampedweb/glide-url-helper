@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `markFit()` now throws `InvalidMarkFitException`, as documented, instead of `InvalidFitException`.
   Code that catches `InvalidFitException` around `markFit()` must catch `InvalidMarkFitException`
   or `GlideUrlException` instead.
+- `markWidth()`, `markHeight()`, `markX()`, `markY()`, `markPad()` and `orientation()` accept
+  integers, as documented, including from code that declares `strict_types=1`. Previously an
+  integer raised a `TypeError` under strict types.
 
 ## [2.0.0] - 2025-03-23
 ### Changed

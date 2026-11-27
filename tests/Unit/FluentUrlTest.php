@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Interfaces\Border;
@@ -112,7 +114,7 @@ class FluentUrlTest extends TestCase
         $this->assertStringContainsString('/img/foo', $foo->url());
 
         $foo->setPath('bar');
-        $this->assertStringContainsString('/img/bar', $foo);
+        $this->assertStringContainsString('/img/bar', $foo->url());
 
         // Fit
         $foo->fit(Fit::CONTAIN);
@@ -233,7 +235,7 @@ class FluentUrlTest extends TestCase
         $foo = $this->glideUrl->setPath('foo')->width(45)->fit(Fit::CONTAIN)->jpeg();
         $bar = $foo->clone()->png()->width(120);
 
-        $this->assertNotEmpty($bar, $foo);
+        $this->assertNotSame($foo, $bar);
 
         $this->assertEquals('png', $bar->getParams()['fm']);
         $this->assertEquals(120, $bar->getParams()['w']);

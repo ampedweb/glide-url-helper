@@ -77,12 +77,12 @@ trait HasWatermarks
      *
      * If $dimension is null, the watermark width parameter is removed
      *
-     * @param string|null $dimension
+     * @param int|string|null $dimension
      *
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markWidth(?string $dimension = null)
+    public function markWidth(int|string|null $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['markw']);
@@ -99,12 +99,12 @@ trait HasWatermarks
      *
      * If $dimension is null, the height parameter is removed
      *
-     * @param string|null $dimension
+     * @param int|string|null $dimension
      *
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markHeight(?string $dimension = null)
+    public function markHeight(int|string|null $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['markh']);
@@ -177,12 +177,12 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed
      *
-     * @param string|null $dimension
+     * @param int|string|null $dimension
      *
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markX(?string $dimension = null)
+    public function markX(int|string|null $dimension = null)
     {
         if ($dimension === null) {
             unset ($this->buildParams['markx']);
@@ -201,12 +201,12 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed.
      *
-     * @param string|null $dimension
+     * @param int|string|null $dimension
      *
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markY(?string $dimension = null)
+    public function markY(int|string|null $dimension = null)
     {
         if ($dimension === null) {
             unset($this->buildParams['marky']);
@@ -226,12 +226,12 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed.
      *
-     * @param string|null $dimension
+     * @param int|string|null $dimension
      *
      * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markPad(?string $dimension = null)
+    public function markPad(int|string|null $dimension = null)
     {
         if ($dimension === null) {
             unset ($this->buildParams['markpad']);
