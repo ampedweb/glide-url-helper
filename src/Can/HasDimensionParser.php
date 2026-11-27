@@ -20,12 +20,8 @@ trait HasDimensionParser
 
     /**
      * Identify a relative dimension
-     * 
-     * @param $dimension
-     *
-     * @return bool
      */
-    protected function dimensionIsRelative($dimension)
+    protected function dimensionIsRelative(string $dimension): bool
     {
         $dimensionRegex = '/^[0-9]+[wh]$/';
 
@@ -34,12 +30,8 @@ trait HasDimensionParser
 
     /**
      * Identify a numeric value
-     *
-     * @param $value
-     *
-     * @return bool
      */
-    protected function valueIsNumber($value)
+    protected function valueIsNumber(string $value): bool
     {
         $numberRegex = '/^\-?[0-9]+$/';
 
@@ -49,11 +41,9 @@ trait HasDimensionParser
     /**
      * Parse a relative dimension
      *
-     * @param $dimension
-     *
      * @return string  0-100(w|h)
      */
-    protected function parseRelativeDimension($dimension)
+    protected function parseRelativeDimension(string $dimension): string
     {
         $numberRegex = '/^([0-9]+)/';
 
@@ -78,25 +68,26 @@ trait HasDimensionParser
     /**
      * Parse either an absolute or relative dimension.
      *
-     * Absolute dimensions are clamped to positive numbers.
+     * Absolute dimensions are clamped to positive numbers, up to PHP_INT_MAX.
      * Relative dimension are contained within the range 0-100.
      *
      * If the provided $dimension is neither an integer nor a valid
      * relative dimension, an InvalidDimensionException is thrown.
      *
-     * @param $dimension
-     *
-     * @return int|string
      * @throws InvalidDimensionException
      */
-    protected function parseDimension($dimension)
+    protected function parseDimension(int|string $dimension): int|string
     {
-        if ($this->dimensionIsRelative($dimension)) {
-            return $this->parseRelativeDimension($dimension);
+        $value = (string) $dimension;
+
+        if ($this->dimensionIsRelative($value)) {
+            return $this->parseRelativeDimension($value);
         }
 
-        if ($this->valueIsNumber($dimension)) {
-            return (int)abs($dimension);
+        if ($this->valueIsNumber($value)) {
+            // Dropping the sign gives the absolute value without arithmetic, and casting a numeric
+            // string saturates at PHP_INT_MAX where abs() on a float would wrap and warn.
+            return (int) ltrim($value, '-');
         }
 
         throw new InvalidDimensionException();

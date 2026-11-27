@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `markWidth()`, `markHeight()`, `markX()`, `markY()`, `markPad()` and `orientation()` accept
   integers, as documented, including from code that declares `strict_types=1`. Previously an
   integer raised a `TypeError` under strict types.
+- Absolute dimensions beyond the integer range now clamp to `PHP_INT_MAX`. Previously they
+  wrapped to an unrelated number and raised a warning.
 
 ## [2.0.0] - 2025-03-23
 ### Changed

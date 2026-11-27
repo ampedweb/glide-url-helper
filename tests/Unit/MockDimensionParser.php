@@ -15,17 +15,17 @@ class MockDimensionParser
         parseDimension as _parseDimension;
     }
 
-    public function dimensionIsRelative($dimension)
+    public function dimensionIsRelative(string $dimension): bool
     {
         return $this->_dimensionIsRelative($dimension);
     }
 
-    public function parseDimension($dimension)
+    public function parseDimension(int|string $dimension): int|string
     {
         return $this->_parseDimension($dimension);
     }
 
-    public function valueIsNumber($value)
+    public function valueIsNumber(string $value): bool
     {
         return $this->_valueIsNumber($value);
     }
