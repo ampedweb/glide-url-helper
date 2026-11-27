@@ -19,14 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Methods, properties and interface constants declare native types, and fluent methods return
   `static`. An argument of the wrong type raises a `TypeError` instead of a library exception
   or a PHP warning. A subclass that overrides a method or redeclares a property must match the
-  new type, and assigning a non-string to one of the public static properties raises a
-  `TypeError`. Calling `getPath()` or `url()` before `setPath()` raises an uninitialised
-  property `Error` instead of a `TypeError`.
-- `FluentUrlBuilder` declares that it implements `Stringable`. It already did implicitly
-  through `__toString()`, so behaviour is unchanged.
+  new type, a class that implements one of the constant interfaces (`Fit`, `Crop` and the
+  others) and overrides a constant must keep it a string, and assigning a non-string to one of
+  the public static properties raises a `TypeError`. Calling `getPath()` or `url()` before
+  `setPath()` raises an uninitialised property `Error` instead of a `TypeError`.
 - Every source file declares `strict_types=1`. Path and URL closures must return a `string`
-  or a `Stringable`, which is converted to a string. Any other value raises a `TypeError`
-  instead of being converted silently.
+  or a `Stringable`, which is converted to a string. A closure returning an `int`, `float` or
+  `bool` now raises a `TypeError` instead of having the value converted to a string.
 
 ### Removed
 - `SignatureValidationServiceInterface`. Nothing in this package used it, and framework
