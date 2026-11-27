@@ -55,6 +55,27 @@ class EncodeTest extends TestCase
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
     }
 
+    public function testJxlSetsCorrectValue(): void
+    {
+        $this->glideUrl->jxl(50);
+        $this->assertEquals('jxl', $this->glideUrl->getParams()['fm']);
+        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+    }
+
+    public function testTiffSetsCorrectValue(): void
+    {
+        $this->glideUrl->tiff(50);
+        $this->assertEquals('tiff', $this->glideUrl->getParams()['fm']);
+        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+    }
+
+    public function testHeicSetsCorrectValue(): void
+    {
+        $this->glideUrl->heic(50);
+        $this->assertEquals('heic', $this->glideUrl->getParams()['fm']);
+        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+    }
+
     public function testQualityIsClearedWhenNotExplicitlyPassed(): void
     {
         $this->glideUrl->jpeg(50);

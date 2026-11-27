@@ -31,6 +31,15 @@ trait HasEncode
     }
 
     /**
+     * Encode the image to HEIC. The GD driver cannot encode it, so use Imagick or vips.
+     */
+    public function heic(?int $quality = null): static
+    {
+        $this->buildParams['fm'] = 'heic';
+        return $this->quality($quality);
+    }
+
+    /**
      * Encode the image to JPEG
      */
     public function jpeg(?int $quality = null): static
@@ -49,11 +58,29 @@ trait HasEncode
     }
 
     /**
+     * Encode the image to JPEG XL. Needs Glide 4.2 or later; the GD driver cannot encode it, so use Imagick or vips.
+     */
+    public function jxl(?int $quality = null): static
+    {
+        $this->buildParams['fm'] = 'jxl';
+        return $this->quality($quality);
+    }
+
+    /**
      * Encode the image to PNG
      */
     public function png(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'png';
+        return $this->quality($quality);
+    }
+
+    /**
+     * Encode the image to TIFF. The GD driver cannot encode it, so use Imagick or vips.
+     */
+    public function tiff(?int $quality = null): static
+    {
+        $this->buildParams['fm'] = 'tiff';
         return $this->quality($quality);
     }
 
