@@ -24,9 +24,12 @@ composer install
 vendor/bin/phpunit                                   # full suite (tests/Unit, per phpunit.xml)
 vendor/bin/phpunit tests/Unit/SizeTest.php           # one file
 vendor/bin/phpunit --filter testFitIsFluent          # one test
+vendor/bin/phpstan analyse                           # static analysis (src and tests, per phpstan.neon)
 ```
 
-No linter, static analyser or CI configuration exists in the repository; PHPUnit is the only check.
+The checks are PHPUnit and PHPStan. PHPStan runs at level 1 from `phpstan.neon`; most errors from level 2 up come
+from trait docblocks that name the trait as the return type (`@return HasWatermarks`), so fix those before
+raising the level. No linter or CI configuration exists in the repository.
 `phpunit.xml` sets `convertDeprecationsToExceptions="true"`, so any deprecation raised by the code, the tests or a
 dependency on the tested path fails the suite.
 
