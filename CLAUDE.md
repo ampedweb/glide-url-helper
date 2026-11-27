@@ -63,3 +63,28 @@ dependency on the tested path fails the suite.
   deprecated since PHP 8.4 and fails the suite.
 - Read the traits' public static properties through the using class (`FluentUrlBuilder::$ORIENTATION_270`), not
   the trait (`HasOrientation::$ORIENTATION_270`), which PHP deprecates.
+
+## Branching and releases
+
+- `main` holds released code only. Only `dev` and hotfix branches merge into `main`, and every merge into `main`
+  is a release: it is tagged with a semantic version (major, minor or patch) and then pushed.
+- `dev` is the integration branch and is kept up to date with `main`. If `main` ever gains a commit that `dev`
+  lacks, merge `main` into `dev` straight away.
+- Feature branches start from `dev` and merge back into `dev` when done. Never branch a feature off `main`, and
+  never merge a feature branch into `main`.
+- `dev` merges into `main` only when its changes are ready to be tagged. The release steps are:
+  1. On `dev`, move the `## Unreleased` entries in `CHANGELOG.md` under `## [x.y.z] - <date>`, leave an empty
+     `## Unreleased` above it, and commit.
+  2. Merge `dev` into `main`.
+  3. Tag that commit `vx.y.z`, as a lightweight tag with a `v` prefix to match earlier tags (`v2.0.0`).
+  4. Push `main` and the tag. Only the repository owner pushes.
+- A hotfix is an urgent fix to the released version that cannot wait for `dev`, because `dev` holds unreleased
+  work. It ships as a patch release without that work. The hotfix steps are:
+  1. Branch `hotfix/x.y.z` from `main`, named for the patch version it will become (`hotfix/3.0.1` after
+     `v3.0.0`).
+  2. Make the fix with a test, add its entry to `CHANGELOG.md` under `## [x.y.z] - <date>` directly below the
+     empty `## Unreleased`, and commit.
+  3. Merge the hotfix branch into `main` and tag that commit `vx.y.z`.
+  4. Merge `main` into `dev` straight away. In `CHANGELOG.md`, keep `dev`'s `## Unreleased` entries at the top,
+     with the patch section below them.
+  5. Push `main` and the tag (repository owner only), then delete the hotfix branch.
