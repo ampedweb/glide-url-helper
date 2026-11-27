@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidFilterException;
-use AmpedWeb\GlideUrl\Interfaces\Filter;
+use AmpedWeb\GlideUrl\Enums\Filter;
 
 /**
  * This trait exposes image effects functionality
@@ -62,30 +62,22 @@ trait HasEffects
      *
      * Filter is removed if `null` is passed.
      *
-     * @param string|null $filter Filter to apply.  Acceptable values are:
-     *                       - 'greyscale',
-     *                       - 'sepia'.
-     *
-     *                       Or, you can use one of the static strings:
-     *                       - Filter::GREYSCALE,
-     *                       - Filter::SEPIA
+     * @param Filter|string|null $filter Filter to apply. A Filter case, or its value as a string:
+     *                                  - Filter::Greyscale ('greyscale'),
+     *                                  - Filter::Sepia ('sepia')
      *
      * @throws InvalidFilterException
      */
-    public function filt(?string $filter = null): static
+    public function filt(Filter|string|null $filter = null): static
     {
-        if ($filter !== Filter::GREYSCALE &&
-            $filter !== Filter::SEPIA &&
-            $filter !== null
-        ) {
-            throw new InvalidFilterException();
-        }
-
-        $this->buildParams['filt'] = $filter;
-
         if ($filter === null) {
             unset($this->buildParams['filt']);
+            return $this;
         }
+
+        $parsedFilter = Filter::tryParse($filter) ?? throw new InvalidFilterException();
+
+        $this->buildParams['filt'] = $parsedFilter->value;
 
         return $this;
     }
@@ -95,18 +87,14 @@ trait HasEffects
      *
      * Filter is removed if `null` is passed.
      *
-     * @param string|null $filter Filter to apply.  Acceptable values are:
-     *                       - 'greyscale',
-     *                       - 'sepia'.
-     *
-     *                       Or, you can use one of the static strings:
-     *                       - Filter::GREYSCALE,
-     *                       - Filter::SEPIA
+     * @param Filter|string|null $filter Filter to apply. A Filter case, or its value as a string:
+     *                                  - Filter::Greyscale ('greyscale'),
+     *                                  - Filter::Sepia ('sepia')
      *
      * @throws InvalidFilterException
      * @see HasEffects::filt()
      */
-    public function filter(?string $filter = null): static
+    public function filter(Filter|string|null $filter = null): static
     {
         return $this->filt($filter);
     }

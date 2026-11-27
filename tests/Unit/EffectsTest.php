@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidFilterException;
-use AmpedWeb\GlideUrl\Interfaces\Filter;
+use AmpedWeb\GlideUrl\Enums\Filter;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class EffectsTest extends TestCase
@@ -28,7 +28,7 @@ class EffectsTest extends TestCase
 
     public function testFiltCanBeRemoved(): void
     {
-        $this->glideUrl->filt(Filter::GREYSCALE)->filt();
+        $this->glideUrl->filt(Filter::Greyscale)->filt();
 
         $this->assertArrayNotHasKey('filt', $this->glideUrl->getParams());
     }
@@ -47,8 +47,25 @@ class EffectsTest extends TestCase
 
     public function testFiltSetsCorrectValues(): void
     {
-        $this->glideUrl->filt(Filter::SEPIA);
-        $this->assertEquals(Filter::SEPIA, $this->glideUrl->getParams()['filt']);
+        $this->glideUrl->filt(Filter::Sepia);
+        $this->assertEquals(Filter::Sepia->value, $this->glideUrl->getParams()['filt']);
+    }
+
+    public function testFilterParsesItsGlideValueIntoTheCase(): void
+    {
+        $this->assertSame(Filter::Greyscale, Filter::tryParse('greyscale'));
+    }
+
+    public function testFiltAcceptsTheGlideValueAsAString(): void
+    {
+        $this->glideUrl->filt('sepia');
+        $this->assertSame('sepia', $this->glideUrl->getParams()['filt']);
+    }
+
+    public function testFilterStoresTheStringValueOfACase(): void
+    {
+        $this->glideUrl->filter(Filter::Greyscale);
+        $this->assertSame('greyscale', $this->glideUrl->getParams()['filt']);
     }
 
     public function testBlurFlattensOutOfRangeValues(): void
@@ -83,7 +100,7 @@ class EffectsTest extends TestCase
 
     public function testFilterIsAliasOfFilt(): void
     {
-        $this->assertSame($this->glideUrl->filter(Filter::SEPIA),
-                          $this->glideUrl->filt(Filter::SEPIA));
+        $this->assertSame($this->glideUrl->filter(Filter::Sepia),
+                          $this->glideUrl->filt(Filter::Sepia));
     }
 }
