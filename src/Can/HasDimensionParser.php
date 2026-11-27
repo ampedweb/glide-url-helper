@@ -86,7 +86,7 @@ trait HasDimensionParser
 
         if ($this->valueIsNumber($value)) {
             // Dropping the sign gives the absolute value without arithmetic, and casting a numeric
-            // string saturates at PHP_INT_MAX where abs() on a float would wrap and warn.
+            // string saturates at PHP_INT_MAX, where casting the float that abs() returns would wrap and warn.
             return (int) ltrim($value, '-');
         }
 
