@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace AmpedWeb\GlideUrl;
 
 use AmpedWeb\GlideUrl\Can\HasAdjustments;
@@ -83,7 +85,7 @@ class FluentUrlBuilder implements Stringable
         $pathClosure = $this->pathClosure;
 
         if ($pathClosure instanceof Closure) {
-            return $pathClosure($this->path);
+            return $this->closureResultToString($pathClosure($this->path));
         }
 
         return $this->path;
@@ -134,10 +136,19 @@ class FluentUrlBuilder implements Stringable
         $urlClosure = $this->urlClosure;
 
         if ($urlClosure instanceof Closure) {
-            return $urlClosure($url);
+            return $this->closureResultToString($urlClosure($url));
         }
 
         return $url;
+    }
+
+    /**
+     * Framework integrations return string helper objects from their closures (Laravel's Str::of(), for example),
+     * which strict types would reject at a string return, so they are converted here explicitly.
+     */
+    protected function closureResultToString(string|Stringable $result): string
+    {
+        return $result instanceof Stringable ? (string) $result : $result;
     }
 
     /**

@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   property `Error` instead of a `TypeError`.
 - `FluentUrlBuilder` declares that it implements `Stringable`. It already did implicitly
   through `__toString()`, so behaviour is unchanged.
+- Every source file declares `strict_types=1`. Path and URL closures must return a `string`
+  or a `Stringable`, which is converted to a string. Any other value raises a `TypeError`
+  instead of being converted silently.
 
 ### Removed
 - `SignatureValidationServiceInterface`. Nothing in this package used it, and framework

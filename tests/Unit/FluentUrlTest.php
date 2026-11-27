@@ -9,6 +9,8 @@ use AmpedWeb\GlideUrl\Interfaces\Filter;
 use AmpedWeb\GlideUrl\Interfaces\Fit;
 use AmpedWeb\GlideUrl\Interfaces\Rotate;
 use AmpedWeb\GlideUrl\Tests\TestCase;
+use Stringable;
+use TypeError;
 
 class FluentUrlTest extends TestCase
 {
@@ -98,6 +100,44 @@ class FluentUrlTest extends TestCase
         $urlParsed = parse_url($this->glideUrl->url());
 
         $this->assertNotFalse(strpos($urlParsed['path'], 'bar'));
+    }
+
+    public function testPathClosureReturningANonStringRaisesTypeError()
+    {
+        $this->glideUrl->setPathClosure(function (string $path): int {
+            return 123;
+        });
+
+        $this->expectException(TypeError::class);
+        $this->glideUrl->getPath();
+    }
+
+    public function testUrlClosureReturningANonStringRaisesTypeError()
+    {
+        $this->glideUrl->setUrlClosure(function (string $url): int {
+            return 123;
+        });
+
+        $this->expectException(TypeError::class);
+        $this->glideUrl->url();
+    }
+
+    public function testPathClosureMayReturnAStringable()
+    {
+        $this->glideUrl->setPathClosure(function (string $path): Stringable {
+            return $this->stringable('bar' . $path);
+        });
+
+        $this->assertSame('barfoo.png', $this->glideUrl->getPath());
+    }
+
+    public function testUrlClosureMayReturnAStringable()
+    {
+        $this->glideUrl->setUrlClosure(function (string $url): Stringable {
+            return $this->stringable('bar' . $url);
+        });
+
+        $this->assertStringStartsWith('bar/img/foo.png', $this->glideUrl->url());
     }
 
     public function testStringCast()
@@ -242,5 +282,19 @@ class FluentUrlTest extends TestCase
 
         $this->assertEquals('jpg', $foo->getParams()['fm']);
         $this->assertEquals(45, $foo->getParams()['w']);
+    }
+
+    private function stringable(string $value): Stringable
+    {
+        return new class($value) implements Stringable {
+            public function __construct(private string $value)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->value;
+            }
+        };
     }
 }
