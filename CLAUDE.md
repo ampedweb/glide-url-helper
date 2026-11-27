@@ -72,6 +72,10 @@ dependency on the tested path fails the suite.
   lacks, merge `main` into `dev` straight away.
 - Feature branches start from `dev` and merge back into `dev` when done. Never branch a feature off `main`, and
   never merge a feature branch into `main`.
+- Every task that changes files or behaviour is done on its own branch, including documentation and tooling
+  changes. Before the first change, create `feature/<slug>` from `dev`, with `<slug>` a short kebab-case name for
+  the task (`feature/phpstan`). Never commit task work directly to `dev` or `main`. The release and hotfix steps
+  below are the only exceptions, and they name the branch they commit to.
 - `dev` merges into `main` only when its changes are ready to be tagged. The release steps are:
   1. On `dev`, move the `## Unreleased` entries in `CHANGELOG.md` under `## [x.y.z] - <date>`, leave an empty
      `## Unreleased` above it, and commit.
