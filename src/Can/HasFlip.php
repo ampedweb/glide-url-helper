@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidFlipException;
-use AmpedWeb\GlideUrl\Interfaces\Flip;
+use AmpedWeb\GlideUrl\Enums\Flip;
 
 /**
  * Trait Flip
@@ -20,33 +20,23 @@ trait HasFlip
      *
      * If $flip is `null`, the flip parameter is removed
      *
-     * @param string|null $flip One of:
-     *                     - 'both',
-     *                     - 'h',
-     *                     - 'v'.
-     *                     - null
-     *                     Or you can use the interface constants:
-     *                     - Flip::BOTH
-     *                     - FLip::HORIZONTAL
-     *                     - Flip::VERTICAL
+     * @param Flip|string|null $flip A Flip case, or its value as a string, or null to remove the parameter:
+     *                              - Flip::Both ('both'),
+     *                              - Flip::Horizontal ('h'),
+     *                              - Flip::Vertical ('v')
      *
      * @throws InvalidFlipException
      */
-    public function flip(?string $flip = null): static
+    public function flip(Flip|string|null $flip = null): static
     {
-        if ($flip !== Flip::BOTH &&
-            $flip !== Flip::HORIZONTAL &&
-            $flip !== Flip::VERTICAL &&
-            $flip !== null
-        ) {
-            throw new InvalidFlipException();
-        }
-
-        $this->buildParams['flip'] = $flip;
-
         if ($flip === null) {
             unset($this->buildParams['flip']);
+            return $this;
         }
+
+        $parsedFlip = Flip::tryParse($flip) ?? throw new InvalidFlipException();
+
+        $this->buildParams['flip'] = $parsedFlip->value;
 
         return $this;
     }
