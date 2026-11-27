@@ -9,12 +9,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 manipulates images. The Laravel integration lives in a separate package (laravel-glide-in-a-box), whose docs are
 the closest thing to usage docs: https://ampedweb.github.io/laravel-glide-in-a-box/glide-url-helper/adjustments
 
-Requirements come from `composer.json` (PHP >= 8.1, `league/glide ^3.0`). The requirements section in `README.md`
-is out of date.
+Requirements come from `composer.json` (PHP `^8.5`, `league/glide ^3.0`). The requirements section in `README.md`
+is out of date apart from its PHP line.
 
 ## Commands
 
+PHP is managed by mise and pinned in `mise.toml` at the repo root (`php = '8.5'`). Run the commands below with mise
+active, or prefix them with `mise exec --`; the system PHP can be older, and `vendor/composer/platform_check.php`
+refuses anything below 8.5.
+
 ```bash
+mise install                                         # once, installs the pinned PHP
 composer install
 vendor/bin/phpunit                                   # full suite (tests/Unit, per phpunit.xml)
 vendor/bin/phpunit tests/Unit/SizeTest.php           # one file
@@ -22,6 +27,8 @@ vendor/bin/phpunit --filter testFitIsFluent          # one test
 ```
 
 No linter, static analyser or CI configuration exists in the repository; PHPUnit is the only check.
+`phpunit.xml` sets `convertDeprecationsToExceptions="true"`, so any deprecation raised by the code, the tests or a
+dependency on the tested path fails the suite.
 
 ## Architecture
 
@@ -52,4 +59,7 @@ No linter, static analyser or CI configuration exists in the repository; PHPUnit
   against `getParams()`. Protected parser methods are tested through `tests/Unit/MockColourParser.php` and
   `MockDimensionParser.php`, which alias and re-expose the trait methods.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
-- Existing signatures use implicit nullable parameters (`int $width = null`), which PHP 8.4 deprecates.
+- Declare nullable parameters explicitly (`?int $width = null`). The implicit form (`int $width = null`) is
+  deprecated since PHP 8.4 and fails the suite.
+- Read the traits' public static properties through the using class (`FluentUrlBuilder::$ORIENTATION_270`), not
+  the trait (`HasOrientation::$ORIENTATION_270`), which PHP deprecates.
