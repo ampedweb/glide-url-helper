@@ -14,6 +14,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
+### Changed
+- PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
+
+### Fixed
+- Nullable parameters are now declared explicitly (`?string $width = null`), removing the
+  "Implicitly marking parameter as nullable" deprecation raised by PHP 8.4 and later.
+- Tests no longer read the orientation static properties through the `HasOrientation` trait,
+  which PHP deprecates.
 
 ## [2.0.0] - 2025-03-23
 ### Changed

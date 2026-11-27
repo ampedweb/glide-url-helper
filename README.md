@@ -14,7 +14,7 @@ Coming soon... For now, we have docs for the Laravel specific implementation whi
 Requirements
 ------------  
 
-* PHP >= 7.3 with the following extensions:
+* PHP ^8.5 with the following extensions:
     * Exif
     * GD  **or** ImageMagick
 * league/glide": "^1.6",
