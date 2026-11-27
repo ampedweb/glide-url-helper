@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
 
+### Removed
+- `SignatureValidationServiceInterface`. Nothing in this package used it, and framework
+  integrations define their own.
+
 ### Fixed
 - Nullable parameters are now declared explicitly (`?int $width = null`), removing the
   implicit nullable parameter deprecation raised by PHP 8.4 and later.

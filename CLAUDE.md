@@ -51,8 +51,6 @@ dependency on the tested path fails the suite.
 - `src/Interfaces/` holds constant-only interfaces (`Fit`, `Crop`, `Border`, `Position` and others) listing the
   allowed values for enumerated options. Traits compare input against these constants and throw a specific
   exception from `src/Exceptions/` (all extend `GlideUrlException`) on invalid input.
-- `SignatureValidationServiceInterface` is not used in this package; it exists for framework integrations to
-  implement.
 
 ## Conventions
 
