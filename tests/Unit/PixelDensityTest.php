@@ -11,24 +11,24 @@ use AmpedWeb\GlideUrl\Tests\TestCase;
 class PixelDensityTest extends TestCase
 {
 
-    public function testDprIsFluent()
+    public function testDprIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->dpr(1));
     }
 
-    public function testDprSetsCorrectValue()
+    public function testDprSetsCorrectValue(): void
     {
         $this->glideUrl->dpr(4);
         $this->assertEquals(4, $this->glideUrl->getParams()['dpr']);
     }
 
-    public function testDprFlattensMinimumValue()
+    public function testDprFlattensMinimumValue(): void
     {
         $this->glideUrl->dpr(0);
         $this->assertEquals(1, $this->glideUrl->getParams()['dpr']);
     }
 
-    public function testDprFlattensMaximumValue()
+    public function testDprFlattensMaximumValue(): void
     {
         $this->glideUrl->dpr(9);
         $this->assertEquals(8, $this->glideUrl->getParams()['dpr']);

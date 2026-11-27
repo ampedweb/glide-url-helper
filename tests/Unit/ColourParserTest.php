@@ -9,8 +9,7 @@ use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class ColourParserTest extends TestCase
 {
-    /** @var MockColourParser */
-    protected $mock;
+    protected MockColourParser $mock;
 
     protected function setUp(): void
     {
@@ -18,7 +17,7 @@ class ColourParserTest extends TestCase
         $this->mock = new MockColourParser();
     }
 
-    public function testIsDefaultColourRecognisesAllDefaultColours()
+    public function testIsDefaultColourRecognisesAllDefaultColours(): void
     {
         $colours = [
             'aliceblue',
@@ -171,7 +170,7 @@ class ColourParserTest extends TestCase
         $this->assertFalse($this->mock->isDefaultColour('foo'));
     }
 
-    public function testIsThreeDigitRgbWorks()
+    public function testIsThreeDigitRgbWorks(): void
     {
         $this->assertTrue($this->mock->isThreeDigitRgb('ABC'));
         $this->assertTrue($this->mock->isThreeDigitRgb('AB4'));
@@ -179,7 +178,7 @@ class ColourParserTest extends TestCase
         $this->assertFalse($this->mock->isThreeDigitRgb('AABBCC'));
     }
 
-    public function testIsFourDigitArgbWorks()
+    public function testIsFourDigitArgbWorks(): void
     {
         $this->assertTrue($this->mock->isFourDigitArgb('ABCD'));
         $this->assertTrue($this->mock->isFourDigitArgb('012F'));
@@ -189,7 +188,7 @@ class ColourParserTest extends TestCase
         $this->assertFalse($this->mock->isFourDigitArgb('wxyz'));
     }
 
-    public function testIsSixDigitRgbWorks()
+    public function testIsSixDigitRgbWorks(): void
     {
         $this->assertTrue($this->mock->isSixDigitRgb('AABBCF'));
         $this->assertTrue($this->mock->isSixDigitRgb('023459'));
@@ -198,7 +197,7 @@ class ColourParserTest extends TestCase
         $this->assertFalse($this->mock->isSixDigitRgb('xyzabc'));
     }
 
-    public function testIsEightDigitArgbWorks()
+    public function testIsEightDigitArgbWorks(): void
     {
         $this->assertTrue($this->mock->isEightDigitArgb('FFFFFFAA'));
         $this->assertTrue($this->mock->isEightDigitArgb('0123CDEF'));
@@ -207,14 +206,14 @@ class ColourParserTest extends TestCase
         $this->assertFalse($this->mock->isEightDigitArgb('XYZABCDE'));
     }
 
-    public function testParseColourThrowsExceptionWithInvalidColourParameter()
+    public function testParseColourThrowsExceptionWithInvalidColourParameter(): void
     {
         $this->expectException(InvalidColourException::class);
 
         $this->mock->parseColour('foo');
     }
 
-    public function testParseColourWorks()
+    public function testParseColourWorks(): void
     {
         $this->assertEquals('darkgray', $this->mock->parseColour('darkgraY'));
         $this->assertEquals('ABC', $this->mock->parseColour('abc'));

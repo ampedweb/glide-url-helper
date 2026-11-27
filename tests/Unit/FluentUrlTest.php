@@ -15,7 +15,7 @@ use TypeError;
 class FluentUrlTest extends TestCase
 {
 
-    public function testPresetsMethod()
+    public function testPresetsMethod(): void
     {
         $this->glideUrl->preset('small', ['w' => 100]);
 
@@ -23,7 +23,7 @@ class FluentUrlTest extends TestCase
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
     }
 
-    public function testPresetsMethodWitjArrau()
+    public function testPresetsMethodWitjArrau(): void
     {
         $presetArray = ['small', 'large'];
 
@@ -34,24 +34,23 @@ class FluentUrlTest extends TestCase
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
     }
 
-    public function testBuildMethodIsFluent()
+    public function testBuildMethodIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->build());
         $this->assertEmpty($this->glideUrl->getParams());
     }
 
-    public function testCustomMethod()
+    public function testCustomMethod(): void
     {
         $customArray = ['w' => 40, 'h' => 40, 'fm' => 'webp'];
         $expectedPath = '/img/foo.png';
 
         $customUrl = $this->glideUrl->custom($customArray);
 
-        $this->assertIsString($customUrl);
-
         //Parse the URL query string into an array
-        $parsedUrl = parse_url($customUrl);
-        parse_str($parsedUrl['query'], $queryParams);
+        $query = parse_url($customUrl, PHP_URL_QUERY);
+        $this->assertIsString($query);
+        parse_str($query, $queryParams);
 
         //Check query params match
         foreach ($customArray as $paramKey => $paramVal) {
@@ -59,51 +58,53 @@ class FluentUrlTest extends TestCase
         }
 
         //Check base path matches
-        $this->assertEquals($parsedUrl['path'], $expectedPath);
+        $this->assertEquals($expectedPath, parse_url($customUrl, PHP_URL_PATH));
     }
 
-    public function testUrlMethod()
+    public function testUrlMethod(): void
     {
         $url = $this->glideUrl->width(40)->height(50)->fit('crop')->webp()->url();
 
-        $this->assertIsString($url);
+        $this->assertStringContainsString('fm=webp', $url);
     }
 
-    public function testSetAndGetPath()
+    public function testSetAndGetPath(): void
     {
         $path = 'foo.png';
         $this->glideUrl->setPath($path);
         $this->assertEquals($path, $this->glideUrl->getPath());
     }
 
-    public function testBuiltParamsArrayIsInitialised()
+    public function testBuiltParamsArrayIsInitialised(): void
     {
-        $this->assertIsArray($this->glideUrl->getParams());
+        $this->assertSame([], $this->glideUrl->getParams());
     }
 
 
-    public function testPathClosure()
+    public function testPathClosure(): void
     {
-        $this->glideUrl->setPathClosure(function ($path) {
+        $this->glideUrl->setPathClosure(function (string $path): string {
             return 'bar' . $path;
         });
 
         $this->assertEquals('barfoo.png', $this->glideUrl->getPath());
     }
 
-    public function testUrlClosure()
+    public function testUrlClosure(): void
     {
-        $this->glideUrl->setUrlClosure(function ($url) {
+        $this->glideUrl->setUrlClosure(function (string $url): string {
             return 'bar' . $url;
         });
 
-        $urlParsed = parse_url($this->glideUrl->url());
+        $path = parse_url($this->glideUrl->url(), PHP_URL_PATH);
 
-        $this->assertNotFalse(strpos($urlParsed['path'], 'bar'));
+        $this->assertIsString($path);
+        $this->assertStringContainsString('bar', $path);
     }
 
-    public function testPathClosureReturningANonStringRaisesTypeError()
+    public function testPathClosureReturningANonStringRaisesTypeError(): void
     {
+        // @phpstan-ignore argument.type (deliberately breaks the closure contract to prove it is enforced)
         $this->glideUrl->setPathClosure(function (string $path): int {
             return 123;
         });
@@ -112,8 +113,9 @@ class FluentUrlTest extends TestCase
         $this->glideUrl->getPath();
     }
 
-    public function testUrlClosureReturningANonStringRaisesTypeError()
+    public function testUrlClosureReturningANonStringRaisesTypeError(): void
     {
+        // @phpstan-ignore argument.type (deliberately breaks the closure contract to prove it is enforced)
         $this->glideUrl->setUrlClosure(function (string $url): int {
             return 123;
         });
@@ -122,7 +124,7 @@ class FluentUrlTest extends TestCase
         $this->glideUrl->url();
     }
 
-    public function testPathClosureMayReturnAStringable()
+    public function testPathClosureMayReturnAStringable(): void
     {
         $this->glideUrl->setPathClosure(function (string $path): Stringable {
             return $this->stringable('bar' . $path);
@@ -131,7 +133,7 @@ class FluentUrlTest extends TestCase
         $this->assertSame('barfoo.png', $this->glideUrl->getPath());
     }
 
-    public function testUrlClosureMayReturnAStringable()
+    public function testUrlClosureMayReturnAStringable(): void
     {
         $this->glideUrl->setUrlClosure(function (string $url): Stringable {
             return $this->stringable('bar' . $url);
@@ -140,14 +142,14 @@ class FluentUrlTest extends TestCase
         $this->assertStringStartsWith('bar/img/foo.png', $this->glideUrl->url());
     }
 
-    public function testStringCast()
+    public function testStringCast(): void
     {
         $this->glideUrl->setPath('foo');
 
         $this->assertEquals('/img/foo?s=7af3bd98ffed0ef0d402c2d33bd88b43', (string)$this->glideUrl);
     }
 
-    public function testSubsequentOptionsOverrideExistingOnes()
+    public function testSubsequentOptionsOverrideExistingOnes(): void
     {
         // Source Filename
         $foo = $this->glideUrl->setPath('foo');
@@ -270,7 +272,7 @@ class FluentUrlTest extends TestCase
         $this->assertEquals(50, $foo->getParams()['markh']);
     }
 
-    public function testCloningAGlideUrl()
+    public function testCloningAGlideUrl(): void
     {
         $foo = $this->glideUrl->setPath('foo')->width(45)->fit(Fit::CONTAIN)->jpeg();
         $bar = $foo->clone()->png()->width(120);

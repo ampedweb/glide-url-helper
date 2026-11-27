@@ -13,58 +13,58 @@ class WatermarksTest extends TestCase
 {
 
 
-    public function testMarkIsFluent()
+    public function testMarkIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->mark('foo.png'));
     }
 
-    public function testMarkWidthIsFluent()
+    public function testMarkWidthIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markWidth(45));
     }
 
-    public function testMarkHeightIsFluent()
+    public function testMarkHeightIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markHeight(50));
     }
 
-    public function testMarkFitIsFluent()
+    public function testMarkFitIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markFit());
     }
 
-    public function testMarkXIsFluent()
+    public function testMarkXIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markX(45));
     }
 
-    public function testMarkYIsFluent()
+    public function testMarkYIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markY(45));
     }
 
-    public function testMarkPadIsFluent()
+    public function testMarkPadIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markPad(5));
     }
 
-    public function testMarkPosIsFluent()
+    public function testMarkPosIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markPos());
     }
 
-    public function testMarkAlphaIsFluent()
+    public function testMarkAlphaIsFluent(): void
     {
         $this->assertSame($this->glideUrl, $this->glideUrl->markAlpha());
     }
 
-    public function testMarkSetsCorrectValue()
+    public function testMarkSetsCorrectValue(): void
     {
         $this->glideUrl->mark('foo.png');
         $this->assertEquals('foo.png', $this->glideUrl->getParams()['mark']);
     }
 
-    public function testMarkWidthSetsCorrectValue()
+    public function testMarkWidthSetsCorrectValue(): void
     {
         $this->glideUrl->markWidth(10);
         $this->assertEquals(10, $this->glideUrl->getParams()['markw']);
@@ -73,7 +73,7 @@ class WatermarksTest extends TestCase
         $this->assertEquals('5w', $this->glideUrl->getParams()['markw']);
     }
 
-    public function testMarkHeightSetsCorrectValue()
+    public function testMarkHeightSetsCorrectValue(): void
     {
         $this->glideUrl->markHeight(29);
         $this->assertEquals('29', $this->glideUrl->getParams()['markh']);
@@ -82,7 +82,7 @@ class WatermarksTest extends TestCase
         $this->assertEquals('70h', $this->glideUrl->getParams()['markh']);
     }
 
-    public function testMarkFitSetsCorrectValue()
+    public function testMarkFitSetsCorrectValue(): void
     {
         foreach (['contain', 'max','fill-max', 'fill', 'stretch', 'crop'] as $fit) {
             $this->glideUrl->markFit($fit);
@@ -90,32 +90,32 @@ class WatermarksTest extends TestCase
         }
     }
 
-    public function testMarkFitThrowsExceptionIfInvalidParameterIsPassed()
+    public function testMarkFitThrowsExceptionIfInvalidParameterIsPassed(): void
     {
         $this->expectException(InvalidMarkFitException::class);
 
         $this->glideUrl->markFit('foo');
     }
 
-    public function testMarkXSetsCorrectValue()
+    public function testMarkXSetsCorrectValue(): void
     {
         $this->glideUrl->markX(5);
         $this->assertEquals(5, $this->glideUrl->getParams()['markx']);
     }
 
-    public function testMarkYSetsCorrectValue()
+    public function testMarkYSetsCorrectValue(): void
     {
         $this->glideUrl->markY(9);
         $this->assertEquals(9, $this->glideUrl->getParams()['marky']);
     }
 
-    public function testMarkPadSetsCorrectValue()
+    public function testMarkPadSetsCorrectValue(): void
     {
         $this->glideUrl->markPad(5);
         $this->assertEquals(5, $this->glideUrl->getParams()['markpad']);
     }
 
-    public function testMarkPosSetsCorrectValue()
+    public function testMarkPosSetsCorrectValue(): void
     {
         foreach ([
                      'top-left',
@@ -133,20 +133,20 @@ class WatermarksTest extends TestCase
         }
     }
 
-    public function testMarkPosThrowsExceptionIfInvalidParameterIsPassed()
+    public function testMarkPosThrowsExceptionIfInvalidParameterIsPassed(): void
     {
         $this->expectException(InvalidMarkPositionException::class);
 
         $this->glideUrl->markPos('foo');
     }
 
-    public function testMarkAlphaSetsCorrectValue()
+    public function testMarkAlphaSetsCorrectValue(): void
     {
         $this->glideUrl->markAlpha(45);
         $this->assertEquals(45, $this->glideUrl->getParams()['markalpha']);
     }
 
-    public function testMarkAlphaClampsValue()
+    public function testMarkAlphaClampsValue(): void
     {
         $this->glideUrl->markAlpha(-54);
         $this->assertEquals(0, $this->glideUrl->getParams()['markalpha']);
@@ -155,37 +155,37 @@ class WatermarksTest extends TestCase
         $this->assertEquals(100, $this->glideUrl->getParams()['markalpha']);
     }
 
-    public function testMarkCanBeCleared()
+    public function testMarkCanBeCleared(): void
     {
         $this->glideUrl->mark('foo')->mark();
         $this->assertArrayNotHasKey('mark', $this->glideUrl->getParams());
     }
 
-    public function testMarkWidthCanBeCleared()
+    public function testMarkWidthCanBeCleared(): void
     {
         $this->glideUrl->markWidth(32)->markWidth();
         $this->assertArrayNotHasKey('markw', $this->glideUrl->getParams());
     }
 
-    public function testMarkHeightCanBeCleared()
+    public function testMarkHeightCanBeCleared(): void
     {
         $this->glideUrl->markHeight(54)->markHeight();
         $this->assertArrayNotHasKey('markh', $this->glideUrl->getParams());
     }
 
-    public function testMarkXCanBeCleared()
+    public function testMarkXCanBeCleared(): void
     {
         $this->glideUrl->markX(43)->markX();
         $this->assertArrayNotHasKey('markx', $this->glideUrl->getParams());
     }
 
-    public function testMarkYCanBeCleared()
+    public function testMarkYCanBeCleared(): void
     {
         $this->glideUrl->markY(89)->markY();
         $this->assertArrayNotHasKey('marky', $this->glideUrl->getParams());
     }
 
-    public function testMarkPadCanBeCleared()
+    public function testMarkPadCanBeCleared(): void
     {
         $this->glideUrl->markPad('5w')->markPad();
         $this->assertArrayNotHasKey('markpad', $this->glideUrl->getParams());

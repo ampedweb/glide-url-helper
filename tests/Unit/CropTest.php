@@ -12,12 +12,12 @@ use AmpedWeb\GlideUrl\Tests\TestCase;
 class CropTest extends TestCase
 {
 
-    public function testCropIsFluent()
+    public function testCropIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->crop(20, 30));
     }
 
-    public function testCropSetsCorrectValues()
+    public function testCropSetsCorrectValues(): void
     {
         $this->glideUrl->crop(100, 200);
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
@@ -25,7 +25,7 @@ class CropTest extends TestCase
         $this->assertEquals('crop', $this->glideUrl->getParams()['fit']);
     }
 
-    public function testCropToPositionRejectsInvalidInput()
+    public function testCropToPositionRejectsInvalidInput(): void
     {
         $invalidInput = 'foo';
 
@@ -33,12 +33,12 @@ class CropTest extends TestCase
         $this->glideUrl->cropToPosition(1, 2, $invalidInput);
     }
 
-    public function testCropToPositionIsFluent()
+    public function testCropToPositionIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->cropToPosition(1, 2, Crop::BOTTOM_LEFT));
     }
     
-    public function testCropToPositionSetsCorrectValues()
+    public function testCropToPositionSetsCorrectValues(): void
     {
         $this->glideUrl->cropToPosition(100, 200, Crop::BOTTOM_LEFT);
         $this->assertEquals('crop-bottom-left', $this->glideUrl->getParams()['fit']);
@@ -46,12 +46,12 @@ class CropTest extends TestCase
         $this->assertEquals(200, $this->glideUrl->getParams()['h']);
     }
 
-    public function testCropToFocalPointIsFluent()
+    public function testCropToFocalPointIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->cropToFocalPoint(100, 200, 30, 40));
     }
 
-    public function testCropToFocalPointSetsCorrectUnzoomedValues()
+    public function testCropToFocalPointSetsCorrectUnzoomedValues(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40);
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
@@ -59,7 +59,7 @@ class CropTest extends TestCase
         $this->assertEquals('crop-30-40', $this->glideUrl->getParams()['fit']);
     }
 
-    public function testCropToFocalPointSetsCorrectZoomedValues()
+    public function testCropToFocalPointSetsCorrectZoomedValues(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40, 50);
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
@@ -67,7 +67,7 @@ class CropTest extends TestCase
         $this->assertEquals('crop-30-40-50', $this->glideUrl->getParams()['fit']);
     }
 
-    public function testCropToFocalPointClampsZoomValue()
+    public function testCropToFocalPointClampsZoomValue(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40, 500);
 
@@ -82,12 +82,12 @@ class CropTest extends TestCase
         $this->assertEquals('crop-30-40-1', $this->glideUrl->getParams()['fit']);
     }
 
-    public function testCropToBoundingBoxIsFluent()
+    public function testCropToBoundingBoxIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->cropToBoundingBox(10, 20, 30, 40));
     }
 
-    public function testCropToBoundingBoxSetsCorrectValues()
+    public function testCropToBoundingBoxSetsCorrectValues(): void
     {
         $this->glideUrl->cropToBoundingBox(10, 20, 30, 40);
 

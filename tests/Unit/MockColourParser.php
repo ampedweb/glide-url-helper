@@ -18,32 +18,32 @@ class MockColourParser
         parseColour as _parseColour;
     }
 
-    public function isDefaultColour(string $colour)
+    public function isDefaultColour(string $colour): bool
     {
         return $this->_isDefaultColour($colour);
     }
 
-    public function isThreeDigitRgb(string $colour)
+    public function isThreeDigitRgb(string $colour): bool
     {
         return $this->_isThreeDigitRgb($colour);
     }
 
-    public function isFourDigitArgb(string $colour)
+    public function isFourDigitArgb(string $colour): bool
     {
         return $this->_isFourDigitArgb($colour);
     }
 
-    public function isSixDigitRgb(string $colour)
+    public function isSixDigitRgb(string $colour): bool
     {
         return $this->_isSixDigitRgb($colour);
     }
 
-    public function isEightDigitArgb(string $colour)
+    public function isEightDigitArgb(string $colour): bool
     {
         return $this->_isEightDigitArgb($colour);
     }
 
-    public function parseColour(string $colour)
+    public function parseColour(string $colour): string
     {
         return $this->_parseColour($colour);
     }

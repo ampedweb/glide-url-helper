@@ -11,14 +11,14 @@ class EncodeTest extends TestCase
 
 //@todo Refactor Encode tests
 
-    public function testGifSetsCorrectValue()
+    public function testGifSetsCorrectValue(): void
     {
         $this->glideUrl->gif(50);
         $this->assertEquals('gif', $this->glideUrl->getParams()['fm']);
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
     }
 
-    public function testJpgSetsCorrectValue()
+    public function testJpgSetsCorrectValue(): void
     {
         $this->glideUrl->jpeg(50);
         $this->assertEquals('jpg', $this->glideUrl->getParams()['fm']);
@@ -26,14 +26,14 @@ class EncodeTest extends TestCase
     }
 
 
-    public function testPjpgSetsCorrectValue()
+    public function testPjpgSetsCorrectValue(): void
     {
         $this->glideUrl->pjpeg(50);
         $this->assertEquals('pjpg', $this->glideUrl->getParams()['fm']);
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
     }
 
-    public function testPngSetsCorrectValue()
+    public function testPngSetsCorrectValue(): void
     {
         $this->glideUrl->png(50);
         $this->assertEquals('png', $this->glideUrl->getParams()['fm']);
@@ -41,21 +41,21 @@ class EncodeTest extends TestCase
     }
 
 
-    public function testWebPSetsCorrectValue()
+    public function testWebPSetsCorrectValue(): void
     {
         $this->glideUrl->webp(50);
         $this->assertEquals('webp', $this->glideUrl->getParams()['fm']);
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
     }
 
-    public function testAvifSetsCorrectValue()
+    public function testAvifSetsCorrectValue(): void
     {
         $this->glideUrl->avif(50);
         $this->assertEquals('avif', $this->glideUrl->getParams()['fm']);
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
     }
 
-    public function testQualityIsClearedWhenNotExplicitlyPassed()
+    public function testQualityIsClearedWhenNotExplicitlyPassed(): void
     {
         $this->glideUrl->jpeg(50);
         $this->assertEquals(50, $this->glideUrl->getParams()['q']);
@@ -64,7 +64,7 @@ class EncodeTest extends TestCase
         $this->assertArrayNotHasKey('q', $this->glideUrl->getParams());
     }
 
-//    public function testGif()
+//    public function testGif(): void
 //    {
 //        $response = $this->get(glide_url('cat.png')->build()->gif()->url());
 //
@@ -79,7 +79,7 @@ class EncodeTest extends TestCase
 //        $this->assertEquals('GIF89a', $identifyingBytes);
 //    }
 //
-//    public function testJpeg()
+//    public function testJpeg(): void
 //    {
 //        $response = $this->get(glide_url('cat.png')->build()->jpeg()->url());
 //
@@ -95,7 +95,7 @@ class EncodeTest extends TestCase
 //        $this->assertEquals($jpegIdentifier, $identifyingBytes);
 //    }
 //
-//    public function testPjpeg()
+//    public function testPjpeg(): void
 //    {
 //        $response = $this->get(glide_url('cat.png')->build()->pjpeg()->url());
 //
@@ -111,7 +111,7 @@ class EncodeTest extends TestCase
 //        $this->assertEquals($jpegIdentifier, $identifyingBytes);
 //    }
 //
-//    public function testPng()
+//    public function testPng(): void
 //    {
 //        $response = $this->get(glide_url('cat.png')->build()->png()->url());
 //
@@ -127,7 +127,7 @@ class EncodeTest extends TestCase
 //        $this->assertEquals($pngIdentifier, $identifyingBytes);
 //    }
 //
-//    public function testWebp()
+//    public function testWebp(): void
 //    {
 //        $response = $this->get(glide_url('cat.png')->build()->webp()->url());
 //
@@ -149,7 +149,7 @@ class EncodeTest extends TestCase
 //        $this->assertEquals('VP8', $thirdIdentifyingBytes);
 //    }
 //
-//    public function testQuality()
+//    public function testQuality(): void
 //    {
 //        $desiredQuality = 45;
 //

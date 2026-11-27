@@ -10,9 +10,6 @@ use League\Glide\Urls\UrlBuilderFactory;
 class TestCase extends \PHPUnit\Framework\TestCase
 {
 
-    /**
-     * @var FluentUrlBuilder
-     */
     protected FluentUrlBuilder $glideUrl;
 
     protected function setUp():void {

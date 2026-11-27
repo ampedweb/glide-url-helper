@@ -13,19 +13,19 @@ class BorderTest extends TestCase
 {
 
 
-    public function testBorderIsFluent()
+    public function testBorderIsFluent(): void
     {
         $this->assertEquals($this->glideUrl, $this->glideUrl->border(1, 'gray', Border::OVERLAY));
     }
 
-    public function testBorderThrowsInvalidBorderMethodExceptionWhenPassedAnInvalidMethodParameter()
+    public function testBorderThrowsInvalidBorderMethodExceptionWhenPassedAnInvalidMethodParameter(): void
     {
         $this->expectException(InvalidBorderMethodException::class);
 
         $this->glideUrl->border(1, 'green', 'foo');
     }
 
-    public function testBorderSetsTheCorrectMethodValue()
+    public function testBorderSetsTheCorrectMethodValue(): void
     {
         $this->glideUrl->border(1, '000000', Border::OVERLAY);
         $this->assertEquals(
@@ -34,7 +34,7 @@ class BorderTest extends TestCase
         );
     }
 
-    public function testBorderSetsTheCorrectWidthValue()
+    public function testBorderSetsTheCorrectWidthValue(): void
     {
         $this->glideUrl->border(5, '000000');
         $this->assertEquals(
@@ -49,7 +49,7 @@ class BorderTest extends TestCase
         );
     }
 
-    public function testBorderSetsTheCorrectColourValue()
+    public function testBorderSetsTheCorrectColourValue(): void
     {
         $this->glideUrl->border(5, 'fff');
         $this->assertEquals(
