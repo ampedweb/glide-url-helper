@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Can;
 
+use AmpedWeb\GlideUrl\Enums\Format;
+
 /**
  * Trait Encode
  *
@@ -17,7 +19,7 @@ trait HasEncode
      */
     public function avif(?int $quality = null): static
     {
-        return $this->encodeAs('avif', $quality);
+        return $this->encodeAs(Format::Avif, $quality);
     }
 
     /**
@@ -25,7 +27,7 @@ trait HasEncode
      */
     public function gif(?int $quality = null): static
     {
-        return $this->encodeAs('gif', $quality);
+        return $this->encodeAs(Format::Gif, $quality);
     }
 
     /**
@@ -33,7 +35,7 @@ trait HasEncode
      */
     public function heic(?int $quality = null): static
     {
-        return $this->encodeAs('heic', $quality);
+        return $this->encodeAs(Format::Heic, $quality);
     }
 
     /**
@@ -41,7 +43,7 @@ trait HasEncode
      */
     public function jpeg(?int $quality = null): static
     {
-        return $this->encodeAs('jpg', $quality);
+        return $this->encodeAs(Format::Jpeg, $quality);
     }
 
     /**
@@ -49,7 +51,7 @@ trait HasEncode
      */
     public function pjpeg(?int $quality = null): static
     {
-        return $this->encodeAs('pjpg', $quality);
+        return $this->encodeAs(Format::ProgressiveJpeg, $quality);
     }
 
     /**
@@ -57,7 +59,7 @@ trait HasEncode
      */
     public function jxl(?int $quality = null): static
     {
-        return $this->encodeAs('jxl', $quality);
+        return $this->encodeAs(Format::JpegXl, $quality);
     }
 
     /**
@@ -65,7 +67,7 @@ trait HasEncode
      */
     public function png(?int $quality = null): static
     {
-        return $this->encodeAs('png', $quality);
+        return $this->encodeAs(Format::Png, $quality);
     }
 
     /**
@@ -73,7 +75,7 @@ trait HasEncode
      */
     public function tiff(?int $quality = null): static
     {
-        return $this->encodeAs('tiff', $quality);
+        return $this->encodeAs(Format::Tiff, $quality);
     }
 
     /**
@@ -81,7 +83,7 @@ trait HasEncode
      */
     public function webp(?int $quality = null): static
     {
-        return $this->encodeAs('webp', $quality);
+        return $this->encodeAs(Format::Webp, $quality);
     }
 
     /**
@@ -102,9 +104,9 @@ trait HasEncode
      * Sets Glide's format parameter and replaces the quality, so a format call without a quality
      * clears one set earlier.
      */
-    private function encodeAs(string $format, ?int $quality): static
+    private function encodeAs(Format $format, ?int $quality): static
     {
-        $this->buildParams['fm'] = $format;
+        $this->buildParams['fm'] = $format->value;
         return $this->quality($quality);
     }
 }

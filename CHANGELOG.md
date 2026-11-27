@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `jxl()`, `tiff()` and `heic()` encode the image to JPEG XL, TIFF and HEIC (`fm=jxl`,
   `fm=tiff`, `fm=heic`). Glide's GD driver cannot encode these formats, so a Glide server needs
   the Imagick or vips driver for them, and Glide 4.2 or later for JPEG XL.
+- A `Format` enum lists Glide's `fm` values: `Avif`, `Gif`, `Heic`, `Jpeg`, `ProgressiveJpeg`,
+  `JpegXl`, `Png`, `Tiff` and `Webp`.
 
 ### Changed
 - PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
