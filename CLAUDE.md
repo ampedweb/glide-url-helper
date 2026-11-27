@@ -60,7 +60,8 @@ dependency on the tested path fails the suite.
   `MockDimensionParser.php`, which alias and re-expose the trait methods.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
 - Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
-- Declare native types for every parameter, return value, property and constant; fluent methods return `static`.
+- Declare native types for every parameter, return value, property and constant; fluent trait methods return
+  `static`, while `FluentUrlBuilder`'s own fluent methods return `FluentUrlBuilder`.
   Use PHPDoc types only where PHP has no native syntax: array value types (`array<string, mixed>`) and closure
   signatures (`Closure(string): (string|Stringable)`). A docblock tag that only repeats a native type is removed;
   a tag that carries a description keeps it, with a type that matches the native one.
