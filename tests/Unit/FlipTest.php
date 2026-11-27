@@ -47,6 +47,12 @@ class FlipTest extends TestCase
         $this->assertSame('h', $this->glideUrl->getParams()['flip']);
     }
 
+    public function testFlipAcceptsTheVerticalGlideValueAsAString(): void
+    {
+        $this->glideUrl->flip('v');
+        $this->assertSame('v', $this->glideUrl->getParams()['flip']);
+    }
+
     public function testFlipCanBeCleared(): void
     {
         $this->glideUrl->flip(Flip::Both)->flip();

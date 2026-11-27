@@ -76,6 +76,12 @@ class OrientationTest extends TestCase
         $this->assertSame('auto', $this->glideUrl->getParams()['or']);
     }
 
+    public function testOrientationStoresTheStringValueOfANumericCase(): void
+    {
+        $this->glideUrl->orientation(Rotate::R90);
+        $this->assertSame('90', $this->glideUrl->getParams()['or']);
+    }
+
     public function testOrientationRejectsAnUnsupportedInteger(): void
     {
         $this->expectException(InvalidOrientationException::class);
