@@ -8,7 +8,7 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
 use AmpedWeb\GlideUrl\Enums\Fit;
-use AmpedWeb\GlideUrl\Interfaces\Position;
+use AmpedWeb\GlideUrl\Enums\Position;
 
 /**
  * This trait provides watermarks functionality
@@ -211,35 +211,24 @@ trait HasWatermarks
      * Accepts `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`.
      * Default is `center`.
      *
-     * @param string $position Accepts :
-     *                         - `top-left`
-     *                         - `top`,
-     *                         - `top-right`,
-     *                         - `left`,
-     *                         - `center`,
-     *                         - `right`,
-     *                         - `bottom-left`,
-     *                         - `bottom`,
-     *                         - `bottom-right`.
+     * @param Position|string $position A Position case, or its value as a string:
+     *                                  - Position::TopLeft (`top-left`),
+     *                                  - Position::Top (`top`),
+     *                                  - Position::TopRight (`top-right`),
+     *                                  - Position::Left (`left`),
+     *                                  - Position::Centre (`center`),
+     *                                  - Position::Right (`right`),
+     *                                  - Position::BottomLeft (`bottom-left`),
+     *                                  - Position::Bottom (`bottom`),
+     *                                  - Position::BottomRight (`bottom-right`)
      *
      * @throws InvalidMarkPositionException
      */
-    public function markPos(string $position = 'center'): static
+    public function markPos(Position|string $position = Position::Centre): static
     {
-        if ($position !== Position::TOP_LEFT &&
-            $position !== Position::TOP &&
-            $position !== Position::TOP_RIGHT &&
-            $position !== Position::LEFT &&
-            $position !== Position::CENTER &&
-            $position !== Position::RIGHT &&
-            $position !== Position::BOTTOM_LEFT &&
-            $position !== Position::BOTTOM &&
-            $position !== Position::BOTTOM_RIGHT
-        ) {
-            throw new InvalidMarkPositionException();
-        }
+        $markPosition = Position::tryParse($position) ?? throw new InvalidMarkPositionException();
 
-        $this->buildParams['markpos'] = $position;
+        $this->buildParams['markpos'] = $markPosition->value;
 
         return $this;
     }
