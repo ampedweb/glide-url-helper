@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 
+use AmpedWeb\GlideUrl\Enums\Rotate;
 use AmpedWeb\GlideUrl\Exceptions\InvalidOrientationException;
 use AmpedWeb\GlideUrl\FluentUrlBuilder;
 use AmpedWeb\GlideUrl\Tests\TestCase;
@@ -62,6 +63,17 @@ class OrientationTest extends TestCase
             $this->glideUrl->orientation($degrees);
             $this->assertSame($expected, $this->glideUrl->getParams()['or']);
         }
+    }
+
+    public function testRotateParsesItsGlideValueIntoTheCase(): void
+    {
+        $this->assertSame(Rotate::R90, Rotate::tryParse('90'));
+    }
+
+    public function testOrientationStoresTheStringValueOfACase(): void
+    {
+        $this->glideUrl->orientation(Rotate::Auto);
+        $this->assertSame('auto', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationRejectsAnUnsupportedInteger(): void

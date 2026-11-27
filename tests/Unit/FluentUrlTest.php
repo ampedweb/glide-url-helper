@@ -7,7 +7,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 use AmpedWeb\GlideUrl\Enums\Border;
 use AmpedWeb\GlideUrl\Enums\Filter;
 use AmpedWeb\GlideUrl\Enums\Fit;
-use AmpedWeb\GlideUrl\Interfaces\Rotate;
+use AmpedWeb\GlideUrl\Enums\Rotate;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 use Stringable;
 use TypeError;
@@ -239,8 +239,8 @@ class FluentUrlTest extends TestCase
         $this->assertEquals(Filter::Sepia->value, $foo->getParams()['filt']);
 
         // Orientation
-        $foo->orientation(Rotate::AUTO)->orientation(Rotate::R270);
-        $this->assertEquals(Rotate::R270, $foo->getParams()['or']);
+        $foo->orientation(Rotate::Auto)->orientation(Rotate::R270);
+        $this->assertEquals(Rotate::R270->value, $foo->getParams()['or']);
 
         // DPR
         $foo->dpr(5)->dpr(1);
