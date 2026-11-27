@@ -14,15 +14,47 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
+### Added
+- Each enum has a `tryParse()` method, which returns the case for a case or its string value,
+  or `null` when the string matches no case.
+
 ### Changed
 - PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
-- Methods, properties and interface constants declare native types, and fluent methods return
-  `static`. An argument of the wrong type raises a `TypeError` instead of a library exception
-  or a PHP warning. A subclass that overrides a method or redeclares a property must match the
-  new type, a class that implements one of the constant interfaces (`Fit`, `Crop` and the
-  others) and overrides a constant must keep it a string, and assigning a non-string to one of
-  the public static properties raises a `TypeError`. Calling `getPath()` or `url()` before
-  `setPath()` raises an uninitialised property `Error` instead of a `TypeError`.
+- Methods and properties declare native types, and fluent methods return `static`. An argument
+  of the wrong type raises a `TypeError` instead of a library exception or a PHP warning. A
+  subclass that overrides a method or redeclares a property must match the new type, and
+  assigning a non-string to one of the public static properties raises a `TypeError`. Calling
+  `getPath()` or `url()` before `setPath()` raises an uninitialised property `Error` instead of
+  a `TypeError`.
+- The constant interfaces `Border`, `Crop`, `Filter`, `Fit`, `Flip`, `Position` and `Rotate`
+  are now string-backed enums in the `AmpedWeb\GlideUrl\Enums` namespace, with PascalCase case
+  names. `fit()`, `markFit()`, `markPos()`, `cropToPosition()`, `border()`, `filt()`,
+  `filter()`, `flip()` and `orientation()` accept a case or its string value, so
+  `->fit('crop')` still works, and they put the same string in the URL as before. To upgrade:
+  - Change `use AmpedWeb\GlideUrl\Interfaces\<Name>;` to `use AmpedWeb\GlideUrl\Enums\<Name>;`.
+    The `Interfaces` namespace no longer exists.
+  - Rename each constant to its case. An old name raises an undefined constant `Error`.
+    - `Border`: `OVERLAY`, `SHRINK`, `EXPAND` become `Overlay`, `Shrink`, `Expand`.
+    - `Crop` and `Position`: `TOP_LEFT`, `TOP`, `TOP_RIGHT`, `LEFT`, `CENTER`, `RIGHT`,
+      `BOTTOM_LEFT`, `BOTTOM`, `BOTTOM_RIGHT` become `TopLeft`, `Top`, `TopRight`, `Left`,
+      `Centre`, `Right`, `BottomLeft`, `Bottom`, `BottomRight`. The values stay `center` and
+      `crop-center`.
+    - `Filter`: `GREYSCALE`, `SEPIA` become `Greyscale`, `Sepia`.
+    - `Fit`: `CONTAIN`, `CROP`, `FILL`, `FILL_MAX`, `MAX`, `STRETCH` become `Contain`, `Crop`,
+      `Fill`, `FillMax`, `Max`, `Stretch`.
+    - `Flip`: `BOTH`, `HORIZONTAL`, `VERTICAL` become `Both`, `Horizontal`, `Vertical`.
+    - `Rotate`: `AUTO` becomes `Auto`; `R0`, `R90`, `R180` and `R270` keep their names.
+  - Add `->value` wherever a constant was used as a string (`Fit::Crop->value`). These uses
+    raise an `Error` or `TypeError`: concatenation, `sprintf()`, an array key, a typed constant
+    or property default (`const string X = Fit::Crop`), and `implements` or `extends` on one of
+    the old interfaces.
+  - These uses fail without any error, so check them by hand: `'crop' === Fit::Crop`,
+    `'crop' == Fit::Crop`, `in_array('crop', [Fit::Crop])` and a `match` on the string are all
+    false; an untyped constant or property (`const X = Fit::Crop;`) holds the case object;
+    `interface_exists(Fit::class)` is false; and `ReflectionClass::getConstants()` and
+    `constant()` return cases. After `preset()` with a case in its parameter array,
+    `getParams()` holds the case rather than the string, though the URL and signature are
+    unchanged.
 - Every source file declares `strict_types=1`. Path and URL closures must return a `string`
   or a `Stringable`, which is converted to a string. A closure returning an `int`, `float` or
   `bool` now raises a `TypeError` instead of having the value converted to a string.

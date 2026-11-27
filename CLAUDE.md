@@ -47,9 +47,11 @@ dependency on the tested path fails the suite.
 - `HasColourParser` and `HasDimensionParser` are internal helper traits, pulled in by other traits (`HasBorder`,
   `HasBackground`, `HasWatermarks`) rather than by `FluentUrlBuilder` directly. They validate Glide colour formats
   and relative dimensions (`50w`).
-- `src/Interfaces/` holds constant-only interfaces (`Fit`, `Crop`, `Border`, `Position` and others) listing the
-  allowed values for enumerated options. Traits compare input against these constants and throw a specific
-  exception from `src/Exceptions/` (all extend `GlideUrlException`) on invalid input.
+- `src/Enums/` holds string-backed enums (`Fit`, `Crop`, `Border`, `Position` and others), with PascalCase case
+  names, listing the allowed values for enumerated options. Each uses the `src/Concerns/ParsesValue.php` trait,
+  whose `tryParse()` accepts a case or its string value. Setters take `<Enum>|string`, convert the input with
+  `tryParse()`, store the case's `->value` in `$buildParams`, and throw a specific exception from
+  `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case.
 
 ## Conventions
 
