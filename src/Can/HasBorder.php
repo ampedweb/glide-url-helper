@@ -7,7 +7,7 @@ namespace AmpedWeb\GlideUrl\Can;
 use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
-use AmpedWeb\GlideUrl\Interfaces\Border;
+use AmpedWeb\GlideUrl\Enums\Border;
 
 /**
  * This trait exposes the image border functionality.
@@ -29,15 +29,11 @@ trait HasBorder
      * @param string     $colour Sets the colour border.
      *                           See {@link https://glide.thephpleague.com/1.0/api/colors/} for more information on the
      *                           available colour formats.
-     * @param string     $method Sets how the border should be displayed.  Available options:
-     *                           - 'overlay': Place border on top of image (default)
-     *                           - 'shrink': Shrink image within border (canvas does not change)
-     *                           - 'expand': Expands canvas to accommodate border
-     *
-     *                           These are also available as interface constants:
-     *                           - Border::$BORDERMETHOD_OVERLAY,
-     *                           - Border::$BORDERMETHOD_SHRINK,
-     *                           - Border::$BORDERMETHOD_EXPAND
+     * @param Border|string $method Sets how the border should be displayed. A Border case, or its value as a
+     *                              string:
+     *                              - Border::Overlay ('overlay'): Place border on top of image (default)
+     *                              - Border::Shrink ('shrink'): Shrink image within border (canvas does not change)
+     *                              - Border::Expand ('expand'): Expands canvas to accommodate border
      *
      * @throws InvalidBorderMethodException
      * @throws InvalidDimensionException
@@ -45,20 +41,15 @@ trait HasBorder
      * @see HasDimensionParser::parseDimension()
      * @see Border
      */
-    public function border(int|string $width, string $colour, string $method = 'overlay'): static
+    public function border(int|string $width, string $colour, Border|string $method = Border::Overlay): static
     {
-        if ($method !== Border::OVERLAY &&
-            $method !== Border::SHRINK &&
-            $method !== Border::EXPAND
-        ) {
-            throw new InvalidBorderMethodException();
-        }
+        $borderMethod = Border::tryParse($method) ?? throw new InvalidBorderMethodException();
 
         $this->buildParams['border'] = sprintf(
             '%s,%s,%s',
             $this->parseDimension($width),
             $this->parseColour($colour),
-            $method
+            $borderMethod->value
         );
 
         return $this;

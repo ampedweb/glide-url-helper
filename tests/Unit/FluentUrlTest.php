@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-use AmpedWeb\GlideUrl\Interfaces\Border;
+use AmpedWeb\GlideUrl\Enums\Border;
 use AmpedWeb\GlideUrl\Interfaces\Filter;
 use AmpedWeb\GlideUrl\Enums\Fit;
 use AmpedWeb\GlideUrl\Interfaces\Rotate;
@@ -200,7 +200,7 @@ class FluentUrlTest extends TestCase
         // Border
         $foo->border(3, 'abc')->border(8, 'f00');
         $this->assertEquals(
-            sprintf('%s,%s,%s', 8, 'F00', Border::OVERLAY),
+            sprintf('%s,%s,%s', 8, 'F00', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
 
