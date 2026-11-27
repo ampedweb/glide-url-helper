@@ -2,62 +2,65 @@
 
 declare(strict_types=1);
 
-namespace AmpedWeb\GlideUrl\Interfaces;
+namespace AmpedWeb\GlideUrl\Enums;
 
+use AmpedWeb\GlideUrl\Concerns\ParsesValue;
 
-interface Crop
+enum Crop: string
 {
+    use ParsesValue;
+
     /**
      * Select "top left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string TOP_LEFT = 'crop-top-left';
+    case TopLeft = 'crop-top-left';
 
     /**
      * Select "top centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string TOP = 'crop-top';
+    case Top = 'crop-top';
 
     /**
      * Select "top right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string TOP_RIGHT = 'crop-top-right';
+    case TopRight = 'crop-top-right';
 
     /**
      * Select "centre left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string LEFT = 'crop-left';
+    case Left = 'crop-left';
 
     /**
      * Select "centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string CENTER = 'crop-center';
+    case Centre = 'crop-center';
 
     /**
      * Select "centre right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string RIGHT = 'crop-right';
+    case Right = 'crop-right';
 
     /**
      * Select "bottom left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string BOTTOM_LEFT = 'crop-bottom-left';
+    case BottomLeft = 'crop-bottom-left';
 
     /**
      * Select "bottom centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string BOTTOM = 'crop-bottom';
+    case Bottom = 'crop-bottom';
 
     /**
      * Select "bottom right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const string BOTTOM_RIGHT = 'crop-bottom-right';
+    case BottomRight = 'crop-bottom-right';
 }

@@ -6,7 +6,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidCropPositionException;
-use AmpedWeb\GlideUrl\Interfaces\Crop;
+use AmpedWeb\GlideUrl\Enums\Crop;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class CropTest extends TestCase
@@ -35,15 +35,26 @@ class CropTest extends TestCase
 
     public function testCropToPositionIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->cropToPosition(1, 2, Crop::BOTTOM_LEFT));
+        $this->assertEquals($this->glideUrl, $this->glideUrl->cropToPosition(1, 2, Crop::BottomLeft));
     }
     
     public function testCropToPositionSetsCorrectValues(): void
     {
-        $this->glideUrl->cropToPosition(100, 200, Crop::BOTTOM_LEFT);
+        $this->glideUrl->cropToPosition(100, 200, Crop::BottomLeft);
         $this->assertEquals('crop-bottom-left', $this->glideUrl->getParams()['fit']);
         $this->assertEquals(100, $this->glideUrl->getParams()['w']);
         $this->assertEquals(200, $this->glideUrl->getParams()['h']);
+    }
+
+    public function testCropParsesItsGlideValueIntoTheCase(): void
+    {
+        $this->assertSame(Crop::Centre, Crop::tryParse('crop-center'));
+    }
+
+    public function testCropToPositionAcceptsTheGlideValueAsAString(): void
+    {
+        $this->glideUrl->cropToPosition(100, 200, 'crop-bottom-left');
+        $this->assertSame('crop-bottom-left', $this->glideUrl->getParams()['fit']);
     }
 
     public function testCropToFocalPointIsFluent(): void

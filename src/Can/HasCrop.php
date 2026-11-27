@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidCropPositionException;
-use AmpedWeb\GlideUrl\Interfaces\Crop;
+use AmpedWeb\GlideUrl\Enums\Crop;
 
 /**
  * This trait exposes image cropping functionality.
@@ -36,48 +36,27 @@ trait HasCrop
      *
      * Default is `crop-center` and is the same as crop.
      *
-     * @param string $position One of:
-     *                         - 'crop-top-left',
-     *                         - 'crop-top',
-     *                         - 'crop-top-right'
-     *                         - 'crop-left',
-     *                         - 'crop-center',
-     *                         - 'crop-right'
-     *                         - 'crop-bottom-left',
-     *                         - 'crop-bottom',
-     *                         - 'crop-bottom-right'.
-     *                         Or, you can use one of the handy interface constants:
-     *                         - Crop::TOP_LEFT
-     *                         - Crop::TOP
-     *                         - Crop::TOP_RIGHT
-     *                         - Crop::LEFT
-     *                         - Crop::CENTER
-     *                         - Crop::RIGHT
-     *                         - Crop::BOTTOM_LEFT
-     *                         - Crop::BOTTOM
-     *                         - Crop::BOTTOM_RIGHT
+     * @param Crop|string $position A Crop case, or its value as a string:
+     *                              - Crop::TopLeft ('crop-top-left'),
+     *                              - Crop::Top ('crop-top'),
+     *                              - Crop::TopRight ('crop-top-right'),
+     *                              - Crop::Left ('crop-left'),
+     *                              - Crop::Centre ('crop-center'),
+     *                              - Crop::Right ('crop-right'),
+     *                              - Crop::BottomLeft ('crop-bottom-left'),
+     *                              - Crop::Bottom ('crop-bottom'),
+     *                              - Crop::BottomRight ('crop-bottom-right')
      *
      * @throws InvalidCropPositionException
      * @see Crop
      */
-    public function cropToPosition(int $width, int $height, string $position): static
+    public function cropToPosition(int $width, int $height, Crop|string $position): static
     {
-        if ($position !== Crop::TOP_LEFT &&
-            $position !== Crop::TOP &&
-            $position !== Crop::TOP_RIGHT &&
-            $position !== Crop::LEFT &&
-            $position !== Crop::CENTER &&
-            $position !== Crop::RIGHT &&
-            $position !== Crop::BOTTOM_LEFT &&
-            $position !== Crop::BOTTOM &&
-            $position !== Crop::BOTTOM_RIGHT
-        ) {
-            throw new InvalidCropPositionException();
-        }
+        $crop = Crop::tryParse($position) ?? throw new InvalidCropPositionException();
 
         $this->buildParams['w'] = $width;
         $this->buildParams['h'] = $height;
-        $this->buildParams['fit'] = $position;
+        $this->buildParams['fit'] = $crop->value;
 
         return $this;
     }
