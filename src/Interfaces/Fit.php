@@ -7,56 +7,56 @@ namespace AmpedWeb\GlideUrl\Interfaces;
 interface Fit
 {
     /**
-     * @var string Default.  Resize the image to fit within the width and height boundaries without cropping,
+     * Default.  Resize the image to fit within the width and height boundaries without cropping,
      * distorting or altering the aspect ratio.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const CONTAIN = 'contain';
+    const string CONTAIN = 'contain';
 
     /**
-     * @var string Resizes the image to fill the width and height boundaries and crops any excess image data. The
-     *      resulting image will match the width and height constraints without distorting the image. See the crop page
-     *      for more information.
+     * Resizes the image to fill the width and height boundaries and crops any excess image data. The
+     * resulting image will match the width and height constraints without distorting the image. See the crop page
+     * for more information.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      * @see \AmpedWeb\GlideInABox\Can\HasCrop
      */
-    const CROP = 'crop';
+    const string CROP = 'crop';
 
     /**
-     * @var string Resizes the image to fit within the width and height boundaries without cropping or distorting the
-     *      image, and the remaining space is filled with the background color. The resulting image will match the
-     *      constraining dimensions.
+     * Resizes the image to fit within the width and height boundaries without cropping or distorting the
+     * image, and the remaining space is filled with the background color. The resulting image will match the
+     * constraining dimensions.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const FILL = 'fill';
+    const string FILL = 'fill';
 
 
     /**
-     * @var string Resizes the image to fit within the width and height boundaries without cropping but up-scaling the image if it’s smaller.
+     * Resizes the image to fit within the width and height boundaries without cropping but up-scaling the image if it’s smaller.
      * The finished image will have remaining space on either width or height (except if the aspect ratio of the new image is the same as the old image).
      * The remaining space will be filled with the background color. The resulting image will match the constraining dimensions.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const FILL_MAX = 'fill-max';
+    const string FILL_MAX = 'fill-max';
 
     /**
-     * @var string Resizes the image to fit within the width and height boundaries without cropping, distorting or
-     *      altering the aspect ratio, and will also not increase the size of the image if it is smaller than the
-     *      output size.
+     * Resizes the image to fit within the width and height boundaries without cropping, distorting or
+     * altering the aspect ratio, and will also not increase the size of the image if it is smaller than the
+     * output size.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const MAX = 'max';
+    const string MAX = 'max';
 
     /**
-     * @var string Stretches the image to fit the constraining dimensions exactly. The resulting image will fill the
-     *      dimensions, and will not maintain the aspect ratio of the input image.
+     * Stretches the image to fit the constraining dimensions exactly. The resulting image will fill the
+     * dimensions, and will not maintain the aspect ratio of the input image.
      *
      * @see \AmpedWeb\GlideInABox\Can\HasSize::fit()
      */
-    const STRETCH = 'stretch';
+    const string STRETCH = 'stretch';
 }

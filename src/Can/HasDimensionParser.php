@@ -15,10 +15,6 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 trait HasDimensionParser
 {
     /**
-     * @property array $buildParams
-     */
-
-    /**
      * Identify a relative dimension
      */
     protected function dimensionIsRelative(string $dimension): bool

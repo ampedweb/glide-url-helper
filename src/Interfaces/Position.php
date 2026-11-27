@@ -6,13 +6,13 @@ namespace AmpedWeb\GlideUrl\Interfaces;
 
 interface Position
 {
-    const TOP_LEFT = 'top-left';
-    const TOP = 'top';
-    const TOP_RIGHT = 'top-right';
-    const LEFT = 'left';
-    const RIGHT = 'right';
-    const CENTER = 'center';
-    const BOTTOM_LEFT = 'bottom-left';
-    const BOTTOM = 'bottom';
-    const BOTTOM_RIGHT = 'bottom-right';
+    const string TOP_LEFT = 'top-left';
+    const string TOP = 'top';
+    const string TOP_RIGHT = 'top-right';
+    const string LEFT = 'left';
+    const string RIGHT = 'right';
+    const string CENTER = 'center';
+    const string BOTTOM_LEFT = 'bottom-left';
+    const string BOTTOM = 'bottom';
+    const string BOTTOM_RIGHT = 'bottom-right';
 }

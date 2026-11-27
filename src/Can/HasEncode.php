@@ -3,13 +3,8 @@
 
 namespace AmpedWeb\GlideUrl\Can;
 
-
-use AmpedWeb\GlideUrl\FluentUrlBuilder;
-
 /**
  * Trait Encode
- *
- * @property array $buildParams
  *
  * @see https://glide.thephpleague.com/1.0/api/encode/
  * @package AmpedWeb\GlideUrl\Can
@@ -18,12 +13,8 @@ trait HasEncode
 {
     /**
      * Encode the image to AVIF
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder
      */
-    public function avif(?int $quality = null)
+    public function avif(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'avif';
         return $this->quality($quality);
@@ -31,12 +22,8 @@ trait HasEncode
 
     /**
      * Encode the image to GIF
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function gif(?int $quality = null)
+    public function gif(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'gif';
         return $this->quality($quality);
@@ -44,12 +31,8 @@ trait HasEncode
 
     /**
      * Encode the image to JPEG
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function jpeg(?int $quality = null)
+    public function jpeg(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'jpg';
         return $this->quality($quality);
@@ -57,12 +40,8 @@ trait HasEncode
 
     /**
      * Encode the image to Progressive JPEG
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function pjpeg(?int $quality = null)
+    public function pjpeg(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'pjpg';
         return $this->quality($quality);
@@ -70,12 +49,8 @@ trait HasEncode
 
     /**
      * Encode the image to PNG
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function png(?int $quality = null)
+    public function png(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'png';
         return $this->quality($quality);
@@ -83,12 +58,8 @@ trait HasEncode
 
     /**
      * Encode the image to WebP
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function webp(?int $quality = null)
+    public function webp(?int $quality = null): static
     {
         $this->buildParams['fm'] = 'webp';
         return $this->quality($quality);
@@ -96,12 +67,8 @@ trait HasEncode
 
     /**
      * Defines the quality of the image.  Use values between 0 and 100.
-     *
-     * @param int|null $quality
-     *
-     * @return FluentUrlBuilder|HasEncode
      */
-    public function quality(?int $quality = null)
+    public function quality(?int $quality = null): static
     {
         unset($this->buildParams['q']);
 

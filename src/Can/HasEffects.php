@@ -15,17 +15,11 @@ use AmpedWeb\GlideUrl\Interfaces\Filter;
 trait HasEffects
 {
     /**
-     * @property array $buildParams
-     */
-
-    /**
      * Adds a blur effect to the image. Use values between 0 and 100.
      *
      * @param int $blur Blur - use values between 0 and 100
-     *
-     * @return HasEffects
      */
-    public function blur(int $blur = 0)
+    public function blur(int $blur = 0): static
     {
         $blur = max(0, $blur);
         $blur = min($blur, 100);
@@ -39,10 +33,8 @@ trait HasEffects
      * Applies a pixelation effect to the image.  Use values between 0 and 1000.
      *
      * @param int $pixelation Pixelation - use values between 0 and 1000
-     *
-     * @return HasEffects
      */
-    public function pixel(int $pixelation = 0)
+    public function pixel(int $pixelation = 0): static
     {
         $pixelation = max(0, $pixelation);
         $pixelation = min(1000, $pixelation);
@@ -57,10 +49,9 @@ trait HasEffects
      *
      * @param int $pixelation Pixelation - use values between 0 and 1000
      *
-     * @return HasEffects|\AmpedWeb\GlideUrl\FluentUrlBuilder
      * @see HasEffects::pixel()
      */
-    public function pixelate(int $pixelation = 0)
+    public function pixelate(int $pixelation = 0): static
     {
         return $this->pixel($pixelation);
     }
@@ -78,10 +69,9 @@ trait HasEffects
      *                       - Filter::GREYSCALE,
      *                       - Filter::SEPIA
      *
-     * @return HasEffects
      * @throws InvalidFilterException
      */
-    public function filt(?string $filter = null)
+    public function filt(?string $filter = null): static
     {
         if ($filter !== Filter::GREYSCALE &&
             $filter !== Filter::SEPIA &&
@@ -112,11 +102,10 @@ trait HasEffects
      *                       - Filter::GREYSCALE,
      *                       - Filter::SEPIA
      *
-     * @return HasEffects|\AmpedWeb\GlideUrl\FluentUrlBuilder
      * @throws InvalidFilterException
      * @see HasEffects::filt()
      */
-    public function filter(?string $filter = null)
+    public function filter(?string $filter = null): static
     {
         return $this->filt($filter);
     }

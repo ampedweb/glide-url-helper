@@ -6,9 +6,9 @@ namespace AmpedWeb\GlideUrl\Interfaces;
 
 interface Filter
 {
-    /** @var string Apply a "greyscale" filter to the image */
-    const GREYSCALE = 'greyscale';
+    /** Apply a "greyscale" filter to the image */
+    const string GREYSCALE = 'greyscale';
 
-    /** @var string Apply a "sepia" filter to the image */
-    const SEPIA = 'sepia';
+    /** Apply a "sepia" filter to the image */
+    const string SEPIA = 'sepia';
 }

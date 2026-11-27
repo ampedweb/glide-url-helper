@@ -9,8 +9,6 @@ use AmpedWeb\GlideUrl\Interfaces\Flip;
 /**
  * Trait Flip
  *
- * @property array $buildParams
- *
  * @see https://glide.thephpleague.com/1.0/api/flip/
  * @package AmpedWeb\GlideUrl\Can
  */
@@ -31,10 +29,9 @@ trait HasFlip
      *                     - FLip::HORIZONTAL
      *                     - Flip::VERTICAL
      *
-     * @return $this
      * @throws InvalidFlipException
      */
-    public function flip(?string $flip = null)
+    public function flip(?string $flip = null): static
     {
         if ($flip !== Flip::BOTH &&
             $flip !== Flip::HORIZONTAL &&

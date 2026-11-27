@@ -7,56 +7,56 @@ namespace AmpedWeb\GlideUrl\Interfaces;
 interface Crop
 {
     /**
-     * @var string Select "top left" crop position
+     * Select "top left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const TOP_LEFT = 'crop-top-left';
+    const string TOP_LEFT = 'crop-top-left';
 
     /**
-     * @var string Select "top centre" crop position
+     * Select "top centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const TOP = 'crop-top';
+    const string TOP = 'crop-top';
 
     /**
-     * @var string Select "top right" crop position
+     * Select "top right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const TOP_RIGHT = 'crop-top-right';
+    const string TOP_RIGHT = 'crop-top-right';
 
     /**
-     * @var string Select "centre left" crop position
+     * Select "centre left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const LEFT = 'crop-left';
+    const string LEFT = 'crop-left';
 
     /**
-     * @var string Select "centre" crop position
+     * Select "centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const CENTER = 'crop-center';
+    const string CENTER = 'crop-center';
 
     /**
-     * @var string Select "centre right" crop position
+     * Select "centre right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const RIGHT = 'crop-right';
+    const string RIGHT = 'crop-right';
 
     /**
-     * @var string Select "bottom left" crop position
+     * Select "bottom left" crop position
      * @see HasCrop::cropToPosition()
      */
-    const BOTTOM_LEFT = 'crop-bottom-left';
+    const string BOTTOM_LEFT = 'crop-bottom-left';
 
     /**
-     * @var string Select "bottom centre" crop position
+     * Select "bottom centre" crop position
      * @see HasCrop::cropToPosition()
      */
-    const BOTTOM = 'crop-bottom';
+    const string BOTTOM = 'crop-bottom';
 
     /**
-     * @var string Select "bottom right" crop position
+     * Select "bottom right" crop position
      * @see HasCrop::cropToPosition()
      */
-    const BOTTOM_RIGHT = 'crop-bottom-right';
+    const string BOTTOM_RIGHT = 'crop-bottom-right';
 }

@@ -9,8 +9,6 @@ use AmpedWeb\GlideUrl\Interfaces\Crop;
 /**
  * This trait exposes image cropping functionality.
  *
- * @property array $buildParams
- *
  * @link     https://glide.thephpleague.com/1.0/api/crop/
  * @package AmpedWeb\GlideUrl\Can
  */
@@ -22,13 +20,8 @@ trait HasCrop
      * The resulting image will match the width and height constraints without distorting the image.
      *
      * This is the equivalent of `fit=crop`
-     *
-     * @param int $width
-     * @param int $height
-     *
-     * @return $this
      */
-    public function crop(int $width, int $height)
+    public function crop(int $width, int $height): static
     {
         $this->buildParams['w'] = $width;
         $this->buildParams['h'] = $height;
@@ -42,8 +35,6 @@ trait HasCrop
      *
      * Default is `crop-center` and is the same as crop.
      *
-     * @param int    $width
-     * @param int    $height
      * @param string $position One of:
      *                         - 'crop-top-left',
      *                         - 'crop-top',
@@ -65,11 +56,10 @@ trait HasCrop
      *                         - Crop::BOTTOM
      *                         - Crop::BOTTOM_RIGHT
      *
-     * @return $this
      * @throws InvalidCropPositionException
      * @see Crop
      */
-    public function cropToPosition(int $width, int $height, string $position)
+    public function cropToPosition(int $width, int $height, string $position): static
     {
         if ($position !== Crop::TOP_LEFT &&
             $position !== Crop::TOP &&
@@ -97,16 +87,8 @@ trait HasCrop
      * You may also choose to zoom into your focal point by providing value for $zoom.
      * This should be between 1 and 100.  Each full step is the equivalent of a 100% zoom.
      * (eg. `2` is the equivalent of viewing the image at 200%). The suggested range is 1-10.
-     *
-     * @param int        $width
-     * @param int        $height
-     * @param int        $x
-     * @param int        $y
-     * @param float|null $zoom
-     *
-     * @return $this
      */
-    public function cropToFocalPoint(int $width, int $height, int $x, int $y, ?float $zoom = null)
+    public function cropToFocalPoint(int $width, int $height, int $x, int $y, ?float $zoom = null): static
     {
         $this->buildParams['w'] = $width;
         $this->buildParams['h'] = $height;
@@ -129,14 +111,10 @@ trait HasCrop
      *
      * The top-left corner of the crop is specified as ($x, $y).
      *
-     * @param int $width
-     * @param int $height
      * @param int $x X ordinate of crop origin
      * @param int $y Y ordinate of crop origin
-     *
-     * @return $this
      */
-    public function cropToBoundingBox(int $width, int $height, int $x, int $y)
+    public function cropToBoundingBox(int $width, int $height, int $x, int $y): static
     {
         $this->buildParams['crop'] = sprintf('%s,%s,%s,%s', $width, $height, $x, $y);
 

@@ -9,18 +9,16 @@ use AmpedWeb\GlideUrl\Interfaces\Rotate;
 /**
  * Trait Orientation
  *
- * @property array $buildParams
- *
  * @see     https://glide.thephpleague.com/1.0/api/orientation/
  * @package AmpedWeb\GlideUrl\Can
  */
 trait HasOrientation
 {
-    public static $ORIENTATION_AUTO = 'auto';
-    public static $ORIENTATION_0 = '0';
-    public static $ORIENTATION_90 = '90';
-    public static $ORIENTATION_180 = '180';
-    public static $ORIENTATION_270 = '270';
+    public static string $ORIENTATION_AUTO = 'auto';
+    public static string $ORIENTATION_0 = '0';
+    public static string $ORIENTATION_90 = '90';
+    public static string $ORIENTATION_180 = '180';
+    public static string $ORIENTATION_270 = '270';
 
     /**
      * Rotate the image/set image orientation.  Default value is `auto`.
@@ -42,10 +40,9 @@ trait HasOrientation
      *                            - Rotate::R180
      *                            - Rotate::R270
      *
-     * @return $this
      * @throws InvalidOrientationException
      */
-    public function orientation(int|string|null $orientation = null)
+    public function orientation(int|string|null $orientation = null): static
     {
         // The Rotate constants are strings, so documented integers such as 90 are compared in string form.
         $rotation = is_int($orientation) ? (string) $orientation : $orientation;

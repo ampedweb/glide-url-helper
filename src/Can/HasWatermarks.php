@@ -19,36 +19,23 @@ trait HasWatermarks
 {
     use HasDimensionParser;
 
-    /**
-     * @property array $buildParams
-     */
+    public static string $MARKPOS_TOP_LEFT = 'top-left';
 
-    /** @var string  */
-    public static $MARKPOS_TOP_LEFT = 'top-left';
+    public static string $MARKPOS_TOP = 'top';
 
-    /** @var string  */
-    public static $MARKPOS_TOP = 'top';
+    public static string $MARKPOS_TOP_RIGHT = 'top-right';
 
-    /** @var string  */
-    public static $MARKPOS_TOP_RIGHT = 'top-right';
+    public static string $MARKPOS_LEFT = 'left';
 
-    /** @var string  */
-    public static $MARKPOS_LEFT = 'left';
+    public static string $MARKPOS_CENTER = 'center';
 
-    /** @var string  */
-    public static $MARKPOS_CENTER = 'center';
+    public static string $MARKPOS_RIGHT = 'right';
 
-    /** @var string  */
-    public static $MARKPOS_RIGHT = 'right';
+    public static string $MARKPOS_BOTTOM_LEFT = 'bottom-left';
 
-    /** @var string  */
-    public static $MARKPOS_BOTTOM_LEFT = 'bottom-left';
+    public static string $MARKPOS_BOTTOM = 'bottom';
 
-    /** @var string  */
-    public static $MARKPOS_BOTTOM = 'bottom';
-
-    /** @var string  */
-    public static $MARKPOS_BOTTOM_RIGHT = 'bottom-right';
+    public static string $MARKPOS_BOTTOM_RIGHT = 'bottom-right';
 
     /**
      * Adds a watermark to the image.
@@ -56,12 +43,8 @@ trait HasWatermarks
      * Must be a path to an image in the watermarks file system, as configured in your server.
      *
      * If $filename is null, the watermark parameter is removed
-     *
-     * @param string|null $filename
-     *
-     * @return HasWatermarks
      */
-    public function mark(?string $filename = null)
+    public function mark(?string $filename = null): static
     {
         $this->buildParams['mark'] = $filename;
 
@@ -77,12 +60,9 @@ trait HasWatermarks
      *
      * If $dimension is null, the watermark width parameter is removed
      *
-     * @param int|string|null $dimension
-     *
-     * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markWidth(int|string|null $dimension = null)
+    public function markWidth(int|string|null $dimension = null): static
     {
         if ($dimension === null) {
             unset($this->buildParams['markw']);
@@ -99,12 +79,9 @@ trait HasWatermarks
      *
      * If $dimension is null, the height parameter is removed
      *
-     * @param int|string|null $dimension
-     *
-     * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markHeight(int|string|null $dimension = null)
+    public function markHeight(int|string|null $dimension = null): static
     {
         if ($dimension === null) {
             unset($this->buildParams['markh']);
@@ -150,10 +127,9 @@ trait HasWatermarks
      *                    image data. The resulting image will match the width and height constraints without
      *                    distorting the image. See the crop page for more information.
      *
-     * @return HasWatermarks
      * @throws InvalidMarkFitException
      */
-    public function markFit(string $fit = 'contain')
+    public function markFit(string $fit = 'contain'): static
     {
         if ($fit !== Fit::CONTAIN &&
             $fit !== Fit::CROP &&
@@ -177,12 +153,9 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed
      *
-     * @param int|string|null $dimension
-     *
-     * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markX(int|string|null $dimension = null)
+    public function markX(int|string|null $dimension = null): static
     {
         if ($dimension === null) {
             unset ($this->buildParams['markx']);
@@ -201,12 +174,9 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed.
      *
-     * @param int|string|null $dimension
-     *
-     * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markY(int|string|null $dimension = null)
+    public function markY(int|string|null $dimension = null): static
     {
         if ($dimension === null) {
             unset($this->buildParams['marky']);
@@ -226,12 +196,9 @@ trait HasWatermarks
      *
      * If $dimension is null, the parameter is removed.
      *
-     * @param int|string|null $dimension
-     *
-     * @return HasWatermarks
      * @throws InvalidDimensionException
      */
-    public function markPad(int|string|null $dimension = null)
+    public function markPad(int|string|null $dimension = null): static
     {
         if ($dimension === null) {
             unset ($this->buildParams['markpad']);
@@ -260,9 +227,9 @@ trait HasWatermarks
      *                         - `bottom`,
      *                         - `bottom-right`.
      *
-     * @return HasWatermarks
+     * @throws InvalidMarkPositionException
      */
-    public function markPos(string $position = 'center')
+    public function markPos(string $position = 'center'): static
     {
         if ($position !== Position::TOP_LEFT &&
             $position !== Position::TOP &&
@@ -287,10 +254,8 @@ trait HasWatermarks
      *
      * Use values between `0` and `100`, where `100` is fully opaque, and `0` is fully transparent. The default value
      * is `100`.
-     *
-     * @param int $alpha
      */
-    public function markAlpha(int $alpha = 100)
+    public function markAlpha(int $alpha = 100): static
     {
         $alpha = max(0, $alpha);
         $alpha = min($alpha, 100);

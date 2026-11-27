@@ -3,8 +3,6 @@
 
 namespace AmpedWeb\GlideUrl\Can;
 
-use AmpedWeb\GlideUrl\FluentUrlBuilder;
-
 /**
  * Exposes image "adjustments" functionality
  *
@@ -14,17 +12,11 @@ use AmpedWeb\GlideUrl\FluentUrlBuilder;
 trait HasAdjustments
 {
     /**
-     * @property array $buildParams
-     */
-
-    /**
      * Adjusts the image brightness. Use values between -100 and +100, where 0 represents no change.
      *
      * @param int $brightness Brightness - use values between 0 and 100
-     *
-     * @return $this;
      */
-    public function bri(int $brightness = 0)
+    public function bri(int $brightness = 0): static
     {
         $brightness = max($brightness, -100);
         $brightness = min($brightness, 100);
@@ -38,10 +30,9 @@ trait HasAdjustments
      *
      * @param int $brightness Brightness - use values between 0 and 100
      *
-     * @return HasAdjustments|FluentUrlBuilder
      * @see HasAdjustments::bri()
      */
-    public function brightness(int $brightness = 0)
+    public function brightness(int $brightness = 0): static
     {
         return $this->bri($brightness);
     }
@@ -50,10 +41,8 @@ trait HasAdjustments
      * Adjusts the image contrast. Use values between -100 and +100, where 0 represents no change.
      *
      * @param int $contrast Contrast - use values between 0 and 100
-     *
-     * @return $this;
      */
-    public function con(int $contrast = 0)
+    public function con(int $contrast = 0): static
     {
         $contrast = max($contrast, -100);
         $contrast = min($contrast, 100);
@@ -67,10 +56,9 @@ trait HasAdjustments
      *
      * @param int $contrast Contrast - use values between 0 and 100
      *
-     * @return HasAdjustments|FluentUrlBuilder
      * @see HasAdjustments::con()
      */
-    public function contrast(int $contrast = 0)
+    public function contrast(int $contrast = 0): static
     {
         return $this->con($contrast);
     }
@@ -79,10 +67,8 @@ trait HasAdjustments
      * Adjusts the image gamma. Use values between 0.1 and 9.99.
      *
      * @param float $gamma Gamma - use values between 0.1 and 9.99
-     *
-     * @return $this
      */
-    public function gam(float $gamma = 1.0)
+    public function gam(float $gamma = 1.0): static
     {
         $gamma = max($gamma, 0.1);
         $gamma = min($gamma, 9.99);
@@ -96,10 +82,9 @@ trait HasAdjustments
      *
      * @param float $gamma Gamma - use values between 0.1 and 9.99
      *
-     * @return HasAdjustments|FluentUrlBuilder
      * @see HasAdjustments::gam()
      */
-    public function gamma(float $gamma = 1.0)
+    public function gamma(float $gamma = 1.0): static
     {
         return $this->gam($gamma);
     }
@@ -108,10 +93,8 @@ trait HasAdjustments
      * Sharpen the image. Use values between 0 and 100.
      *
      * @param int $sharpness Shaprness - use values between 0 and 100
-     *
-     * @return $this
      */
-    public function sharp(int $sharpness = 0)
+    public function sharp(int $sharpness = 0): static
     {
         $sharpness = max($sharpness, 0);
         $sharpness = min($sharpness, 100);
@@ -125,10 +108,9 @@ trait HasAdjustments
      *
      * @param int $sharpness Shaprness - use values between 0 and 100
      *
-     * @return HasAdjustments|FluentUrlBuilder
      * @see HasAdjustments::sharp()
      */
-    public function sharpen(int $sharpness = 0)
+    public function sharpen(int $sharpness = 0): static
     {
         return $this->sharp($sharpness);
     }

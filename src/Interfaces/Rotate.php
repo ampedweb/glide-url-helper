@@ -6,9 +6,9 @@ namespace AmpedWeb\GlideUrl\Interfaces;
 
 interface Rotate
 {
-    const AUTO = 'auto';
-    const R0 = '0';
-    const R90 = '90';
-    const R180 = '180';
-    const R270 = '270';
+    const string AUTO = 'auto';
+    const string R0 = '0';
+    const string R90 = '90';
+    const string R180 = '180';
+    const string R270 = '270';
 }

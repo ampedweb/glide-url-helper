@@ -4,7 +4,6 @@
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
-use AmpedWeb\GlideUrl\FluentUrlBuilder;
 
 /**
  * This trait provides background-related functionality
@@ -15,10 +14,6 @@ use AmpedWeb\GlideUrl\FluentUrlBuilder;
  */
 trait HasBackground
 {
-    /**
-     * @property array $buildParams
-     */
-
     use HasColourParser;
 
     /**
@@ -27,12 +22,9 @@ trait HasBackground
      * See colors {@link https://glide.thephpleague.com/1.0/api/background/} for more information on the available
      * color formats.
      *
-     * @param string $colour
-     *
-     * @return $this
      * @throws InvalidColourException
      */
-    public function bg(string $colour)
+    public function bg(string $colour): static
     {
         $this->buildParams['bg'] = $this->parseColour($colour);
 
@@ -42,13 +34,10 @@ trait HasBackground
     /**
      * Sets the background colour of the image.  Alias of bg().
      *
-     * @param string $colour
-     *
-     * @return HasBackground|FluentUrlBuilder
      * @throws InvalidColourException
      * @see HasBackground::bg()
      */
-    public function background(string $colour)
+    public function background(string $colour): static
     {
         return $this->bg($colour);
     }

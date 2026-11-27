@@ -12,10 +12,6 @@ namespace AmpedWeb\GlideUrl\Can;
 trait HasPixelDensity
 {
     /**
-     * @property array $buildParams
-     */
-
-    /**
      * Set the device pixel ratio
      *
      * The device pixel ratio is used to easily convert between CSS pixels and device pixels. This makes it possible to
@@ -24,10 +20,8 @@ trait HasPixelDensity
      * is 1. The maximum value that can be set for $dpr is 8.
      *
      * @param int $ratio dpr - minimum is 1 and maximum is 8
-     *
-     * @return $this
      */
-    public function dpr(int $ratio = 1)
+    public function dpr(int $ratio = 1): static
     {
         $ratio = max(1, $ratio);
         $ratio = min(8, $ratio);

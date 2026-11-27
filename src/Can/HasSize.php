@@ -9,8 +9,6 @@ use AmpedWeb\GlideUrl\Interfaces\Fit;
 /**
  * This trait exposes image sizing functionality.
  *
- * @property array $buildParams
- *
  * @link     https://glide.thephpleague.com/1.0/api/size/
  * @package AmpedWeb\GlideUrl\Can
  */
@@ -36,10 +34,9 @@ trait HasSize
      *
      * @see \AmpedWeb\GlideUrl\Interfaces\Fit
      *
-     * @return $this
      * @throws InvalidFitException
      */
-    public function fit(string $option)
+    public function fit(string $option): static
     {
         if ($option !== Fit::CONTAIN &&
             $option !== Fit::CROP &&
@@ -59,12 +56,8 @@ trait HasSize
      * Sets the width of the image, in pixels.
      *
      * If null, clear the width parameter.
-     *
-     * @param int|null $width
-     *
-     * @return $this
      */
-    public function width(?int $width = null)
+    public function width(?int $width = null): static
     {
         $this->buildParams['w'] = $width;
 
@@ -79,12 +72,8 @@ trait HasSize
      * Sets the height of the image, in pixels.
      *
      * If null, clear the height parameter.
-     *
-     * @param int|null $height
-     *
-     * @return $this
      */
-    public function height(?int $height = null)
+    public function height(?int $height = null): static
     {
         $this->buildParams['h'] = $height;
 
@@ -100,13 +89,8 @@ trait HasSize
      *
      * If $width is not passed, the width Glide parameter is removed and the height parameter is set
      * If $height is not passed, the height Glide parameter is removed and the width parameter is set
-     *
-     * @param int|null $width
-     * @param int|null $height
-     *
-     * @return HasSize|\AmpedWeb\GlideUrl\FluentUrlBuilder
      */
-    public function size(?int $width = null, ?int $height = null)
+    public function size(?int $width = null, ?int $height = null): static
     {
         return $this->width($width)->height($height);
     }

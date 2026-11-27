@@ -15,37 +15,33 @@ use AmpedWeb\GlideUrl\Can\HasSize;
 use AmpedWeb\GlideUrl\Can\HasWatermarks;
 use Closure;
 use League\Glide\Urls\UrlBuilder;
+use Stringable;
 
-class FluentUrlBuilder
+class FluentUrlBuilder implements Stringable
 {
     use HasOrientation, HasFlip, HasCrop, HasSize, HasPixelDensity, HasAdjustments, HasEffects, HasBorder, HasWatermarks, HasBackground, HasEncode;
 
     /**
      * The filepath of our image being manipulated
-     * @var string
      */
-    protected $path;
+    protected string $path;
+
+    protected UrlBuilder $urlBuilder;
 
     /**
-     * @var UrlBuilder
+     * @var array<string, mixed>
      */
-    protected $urlBuilder;
+    protected array $buildParams = [];
 
     /**
-     * @var array
+     * @var (Closure(string): (string|Stringable))|null
      */
-    protected $buildParams;
-
-
-    /**
-     * @var Closure|null
-     */
-    protected $pathClosure = null;
+    protected ?Closure $pathClosure = null;
 
     /**
-     * @var Closure|null
+     * @var (Closure(string): (string|Stringable))|null
      */
-    protected $urlClosure = null;
+    protected ?Closure $urlClosure = null;
 
     /**
      * GlideUrl constructor.
@@ -53,16 +49,9 @@ class FluentUrlBuilder
     public function __construct(UrlBuilder $urlBuilder)
     {
         $this->urlBuilder = $urlBuilder;
-        $this->buildParams = [];
-
     }
 
 
-    /**
-     * @param string $path
-     *
-     * @return FluentUrlBuilder
-     */
     public function setPath(string $path): FluentUrlBuilder
     {
         $this->path = $path;
@@ -70,9 +59,7 @@ class FluentUrlBuilder
     }
 
     /**
-     * @param Closure $pathClosure
-     *
-     * @return FluentUrlBuilder
+     * @param Closure(string): (string|Stringable) $pathClosure
      */
     public function setPathClosure(Closure $pathClosure): FluentUrlBuilder
     {
@@ -81,9 +68,7 @@ class FluentUrlBuilder
     }
 
     /**
-     * @param Closure $urlClosure
-     *
-     * @return FluentUrlBuilder
+     * @param Closure(string): (string|Stringable) $urlClosure
      */
     public function setUrlClosure(Closure $urlClosure): FluentUrlBuilder
     {
@@ -92,14 +77,12 @@ class FluentUrlBuilder
     }
 
 
-    /**
-     * @return string
-     */
-    public function getPath():string {
+    public function getPath(): string
+    {
 
         $pathClosure = $this->pathClosure;
 
-        if($pathClosure instanceof Closure) {
+        if ($pathClosure instanceof Closure) {
             return $pathClosure($this->path);
         }
 
@@ -112,11 +95,11 @@ class FluentUrlBuilder
     /**
      * Parse either single or multiple presets
      *
-     * @param $presets
+     * @param string|array<int, string> $presets
      *
-     * @return array
+     * @return array<string, string>
      */
-    protected function parsePresets($presets): array
+    protected function parsePresets(string|array $presets): array
     {
 
         if (is_array($presets)) {
@@ -130,12 +113,10 @@ class FluentUrlBuilder
     /**
      * Start building an image URL based on a preset
      *
-     * @param       $presets
-     * @param array $params
-     *
-     * @return FluentUrlBuilder
+     * @param string|array<int, string> $presets
+     * @param array<string, mixed>      $params
      */
-    public function preset($presets, array $params = []): FluentUrlBuilder
+    public function preset(string|array $presets, array $params = []): FluentUrlBuilder
     {
         $this->buildParams = array_merge($this->parsePresets($presets), $params);
         return $this;
@@ -143,19 +124,16 @@ class FluentUrlBuilder
 
 
     /**
-     * @param $path
-     * @param $params
-     *
-     * @return string
+     * @param array<string, mixed> $params
      */
-    protected function buildUrl($path,$params): string
+    protected function buildUrl(string $path, array $params): string
     {
 
         $url = $this->urlBuilder->getUrl($path, $params);
 
         $urlClosure = $this->urlClosure;
 
-        if($urlClosure instanceof Closure) {
+        if ($urlClosure instanceof Closure) {
             return $urlClosure($url);
         }
 
@@ -163,13 +141,11 @@ class FluentUrlBuilder
     }
 
     /**
-     * @param array $params
-     *
-     * @return string
+     * @param array<string, mixed> $params
      */
     public function custom(array $params = []): string
     {
-        return $this->buildUrl($this->getPath(),$params);
+        return $this->buildUrl($this->getPath(), $params);
     }
 
 
@@ -180,8 +156,6 @@ class FluentUrlBuilder
 
     /**
      * Start building an image configuration
-     *
-     * @return $this
      */
     public function build(): FluentUrlBuilder
     {
@@ -192,8 +166,6 @@ class FluentUrlBuilder
 
     /**
      * Create a clone of the current URL Builder
-     *
-     * @return FluentUrlBuilder
      */
     public function clone(): FluentUrlBuilder
     {
@@ -202,8 +174,6 @@ class FluentUrlBuilder
 
     /**
      * Get the URL to your image after building the configuration
-     *
-     * @return string
      */
     public function url(): string
     {
@@ -213,14 +183,14 @@ class FluentUrlBuilder
     /**
      * Get the current set of image builder parameters
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getParams(): array
     {
         return $this->buildParams;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->url();
     }

@@ -18,8 +18,8 @@ use function strtoupper;
  */
 trait HasColourParser
 {
-    /** @var string[] A list of default colour names */
-    protected $colours = [
+    /** @var list<string> A list of default colour names */
+    protected array $colours = [
         'aliceblue',
         'antiquewhite',
         'aqua',
@@ -176,12 +176,9 @@ trait HasColourParser
      *
      * An InvalidColourException is thrown if the $colour parameter is not one of these types.
      *
-     * @param string $colour
-     *
-     * @return string
      * @throws InvalidColourException
      */
-    protected function parseColour(string $colour)
+    protected function parseColour(string $colour): string
     {
         if ($this->isDefaultColour($colour)) {
             return strtolower($colour);
@@ -200,24 +197,16 @@ trait HasColourParser
 
     /**
      * Is the colour one of the defined default colours?
-     *
-     * @param string $colour
-     *
-     * @return bool
      */
-    protected function isDefaultColour(string $colour)
+    protected function isDefaultColour(string $colour): bool
     {
         return in_array(strtolower($colour), $this->colours);
     }
 
     /**
      * Is the colour a three digit RGB hex?
-     *
-     * @param string $colour
-     *
-     * @return bool
      */
-    protected function isThreeDigitRgb(string $colour)
+    protected function isThreeDigitRgb(string $colour): bool
     {
         $rgbRegex = '/^[0-9A-F]{3}$/';
 
@@ -226,12 +215,8 @@ trait HasColourParser
 
     /**
      * Is the colour a four digit ARGB hex?
-     *
-     * @param string $colour
-     *
-     * @return bool
      */
-    protected function isFourDigitArgb(string $colour)
+    protected function isFourDigitArgb(string $colour): bool
     {
         $argbRegex = '/^[0-9A-F]{4}$/';
 
@@ -240,12 +225,8 @@ trait HasColourParser
 
     /**
      * Is the colour a six digit RRGGBB hex?
-     *
-     * @param string $colour
-     *
-     * @return bool
      */
-    protected function isSixDigitRgb(string $colour)
+    protected function isSixDigitRgb(string $colour): bool
     {
         $rgbRegex = '/^[0-9A-F]{6}$/';
 
@@ -254,12 +235,8 @@ trait HasColourParser
 
     /**
      * Is the colour an eight digit AARRGGBB hex?
-     *
-     * @param string $colour
-     *
-     * @return bool
      */
-    protected function isEightDigitArgb(string $colour)
+    protected function isEightDigitArgb(string $colour): bool
     {
         $argbRegex = '/^[0-9A-F]{8}$/';
 

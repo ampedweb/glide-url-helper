@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Changed
 - PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
+- Methods, properties and interface constants declare native types, and fluent methods return
+  `static`. An argument of the wrong type raises a `TypeError` instead of a library exception
+  or a PHP warning. A subclass that overrides a method or redeclares a property must match the
+  new type, and assigning a non-string to one of the public static properties raises a
+  `TypeError`. Calling `getPath()` or `url()` before `setPath()` raises an uninitialised
+  property `Error` instead of a `TypeError`.
+- `FluentUrlBuilder` declares that it implements `Stringable`. It already did implicitly
+  through `__toString()`, so behaviour is unchanged.
 
 ### Removed
 - `SignatureValidationServiceInterface`. Nothing in this package used it, and framework
