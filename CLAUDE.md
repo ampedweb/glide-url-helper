@@ -27,9 +27,8 @@ vendor/bin/phpunit --filter testFitIsFluent          # one test
 vendor/bin/phpstan analyse                           # static analysis (src and tests, per phpstan.neon)
 ```
 
-The checks are PHPUnit and PHPStan. PHPStan runs at level 1 from `phpstan.neon`; most errors from level 2 up come
-from trait docblocks that name the trait as the return type (`@return HasWatermarks`), so fix those before
-raising the level. No linter or CI configuration exists in the repository.
+The checks are PHPUnit and PHPStan. PHPStan runs at level 10, the maximum, from `phpstan.neon`, with no baseline
+and no `ignoreErrors`. No linter or CI configuration exists in the repository.
 `phpunit.xml` sets `convertDeprecationsToExceptions="true"`, so any deprecation raised by the code, the tests or a
 dependency on the tested path fails the suite.
 
@@ -60,6 +59,13 @@ dependency on the tested path fails the suite.
   against `getParams()`. Protected parser methods are tested through `tests/Unit/MockColourParser.php` and
   `MockDimensionParser.php`, which alias and re-expose the trait methods.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
+- Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
+- Declare native types for every parameter, return value, property and constant; fluent methods return `static`.
+  Use PHPDoc types only where PHP has no native syntax: array value types (`array<string, mixed>`) and closure
+  signatures (`Closure(string): (string|Stringable)`). A docblock tag that only repeats a native type is removed;
+  a tag that carries a description keeps it, with a type that matches the native one.
+- Use an inline `@phpstan-ignore <identifier> (reason)` only in a test that deliberately breaks a declared type to
+  prove it is enforced, never in `src`.
 - Declare nullable parameters explicitly (`?int $width = null`). The implicit form (`int $width = null`) is
   deprecated since PHP 8.4 and fails the suite.
 - Read the traits' public static properties through the using class (`FluentUrlBuilder::$ORIENTATION_270`), not
