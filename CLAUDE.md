@@ -9,8 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 manipulates images. The Laravel integration lives in a separate package (laravel-glide-in-a-box), whose docs are
 the closest thing to usage docs: https://ampedweb.github.io/laravel-glide-in-a-box/glide-url-helper/adjustments
 
-Requirements come from `composer.json` (PHP `^8.5`, `league/glide ^3.0`). The requirements section in `README.md`
-is out of date apart from its PHP line.
+Requirements come from `composer.json` (PHP `^8.5`, `league/glide ^4.2`). The requirements section in `README.md`
+matches it and adds what a Glide server needs.
 
 ## Commands
 

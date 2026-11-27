@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
+- `league/glide` ^4.2 is now required (was ^3.0), which requires intervention/image ^4.2. An
+  application must upgrade its Glide server to 4.2 or later. The same input produces the same
+  signed URL as before.
 - Methods and properties declare native types, and fluent methods return `static`. An argument
   of the wrong type raises a `TypeError` instead of a library exception or a PHP warning. A
   subclass that overrides a method or redeclares a property must match the new type, and

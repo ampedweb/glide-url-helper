@@ -20,7 +20,7 @@
     }
   ],
   "require": {
-    "league/glide": "^3.0",
+    "league/glide": "^4.2",
     "php": "^8.5"
   },
   "require-dev": {
