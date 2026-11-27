@@ -17,8 +17,7 @@ trait HasEncode
      */
     public function avif(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'avif';
-        return $this->quality($quality);
+        return $this->encodeAs('avif', $quality);
     }
 
     /**
@@ -26,8 +25,7 @@ trait HasEncode
      */
     public function gif(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'gif';
-        return $this->quality($quality);
+        return $this->encodeAs('gif', $quality);
     }
 
     /**
@@ -35,8 +33,7 @@ trait HasEncode
      */
     public function heic(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'heic';
-        return $this->quality($quality);
+        return $this->encodeAs('heic', $quality);
     }
 
     /**
@@ -44,8 +41,7 @@ trait HasEncode
      */
     public function jpeg(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'jpg';
-        return $this->quality($quality);
+        return $this->encodeAs('jpg', $quality);
     }
 
     /**
@@ -53,8 +49,7 @@ trait HasEncode
      */
     public function pjpeg(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'pjpg';
-        return $this->quality($quality);
+        return $this->encodeAs('pjpg', $quality);
     }
 
     /**
@@ -62,8 +57,7 @@ trait HasEncode
      */
     public function jxl(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'jxl';
-        return $this->quality($quality);
+        return $this->encodeAs('jxl', $quality);
     }
 
     /**
@@ -71,8 +65,7 @@ trait HasEncode
      */
     public function png(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'png';
-        return $this->quality($quality);
+        return $this->encodeAs('png', $quality);
     }
 
     /**
@@ -80,8 +73,7 @@ trait HasEncode
      */
     public function tiff(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'tiff';
-        return $this->quality($quality);
+        return $this->encodeAs('tiff', $quality);
     }
 
     /**
@@ -89,8 +81,7 @@ trait HasEncode
      */
     public function webp(?int $quality = null): static
     {
-        $this->buildParams['fm'] = 'webp';
-        return $this->quality($quality);
+        return $this->encodeAs('webp', $quality);
     }
 
     /**
@@ -105,5 +96,15 @@ trait HasEncode
         }
 
         return $this;
+    }
+
+    /**
+     * Sets Glide's format parameter and replaces the quality, so a format call without a quality
+     * clears one set earlier.
+     */
+    private function encodeAs(string $format, ?int $quality): static
+    {
+        $this->buildParams['fm'] = $format;
+        return $this->quality($quality);
     }
 }
