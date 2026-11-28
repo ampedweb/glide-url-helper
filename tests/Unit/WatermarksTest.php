@@ -223,20 +223,6 @@ class WatermarksTest extends TestCase
         $this->glideUrl->markFit($fit);
     }
 
-    public function testMarkWithAnEmptyStringRemovesAWatermarkSetBefore(): void
-    {
-        $this->glideUrl->mark('logo.png')->mark('');
-
-        $this->assertArrayNotHasKey('mark', $this->glideUrl->getParams());
-    }
-
-    public function testMarkWithAnEmptyStringWritesNothing(): void
-    {
-        $this->glideUrl->mark('');
-
-        $this->assertSame([], $this->glideUrl->getParams());
-    }
-
     public function testARejectedMarkPosLeavesTheBuilderAsItWas(): void
     {
         $this->glideUrl->markPos(Position::Top);

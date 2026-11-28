@@ -22,12 +22,11 @@ trait HasWatermarks
      *
      * Must be a path to an image in the watermarks file system, as configured in your server.
      *
-     * If $filename is null or an empty string, the watermark parameter is removed. Glide adds no watermark for an
-     * empty `mark`, so sending one only lengthens the URL.
+     * If $filename is null, the watermark parameter is removed
      */
     public function mark(?string $filename = null): static
     {
-        $this->setOrClearParam('mark', $filename === '' ? null : $filename);
+        $this->setOrClearParam('mark', $filename);
 
         return $this;
     }
