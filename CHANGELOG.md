@@ -18,8 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each enum has a `tryParse()` method, which returns the case for a case or its string value,
   or `null` when the string matches no case.
 - Each enum has an `invalidValueMessage()` method, which words the rejection of a value: it
-  names the value, what it was meant to be and every value Glide accepts. The setters use it,
-  so each one that takes a single enum reports a rejected value the same way.
+  names the value, what it was meant to be and every value of the enum. The setters that take
+  a single enum use it, so each reports a rejected value the same way.
 - `jxl()`, `tiff()` and `heic()` encode the image to JPEG XL, TIFF and HEIC (`fm=jxl`,
   `fm=tiff`, `fm=heic`). Glide's GD driver cannot encode these formats, so a Glide server needs
   the Imagick or vips driver for them, and Glide 4.2 or later for JPEG XL.

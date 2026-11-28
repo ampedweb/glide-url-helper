@@ -63,8 +63,8 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   whose `tryParse()` accepts a case or its string value. Setters take `<Enum>|string`, convert the input with
   `tryParse()`, store the case's `->value` in `$buildParams`, and throw a specific exception from
   `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case, with the message the enum's
-  `invalidValueMessage()` builds. `fit()` and `markFit()` take
-  `Fit|Crop|string` and resolve it with `Fit::tryResolve()`, because Glide's `fit` also takes a crop position.
+  `invalidValueMessage()` builds. `fit()` and `markFit()` take `Fit|Crop|string`, resolve it with
+  `Fit::tryResolve()` and word their own message, because Glide's `fit` also takes a crop position.
 
 ## Conventions
 

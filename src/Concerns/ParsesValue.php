@@ -21,7 +21,7 @@ trait ParsesValue
 
     /**
      * The message for the exception a setter throws when a value is no case of this enum. It names the value, what
-     * it was meant to be and every value Glide accepts, so that each setter words its rejection the same way.
+     * it was meant to be and every value of this enum, so that each setter words its rejection the same way.
      *
      * @param string $noun What the value was meant to be, as in "filter" or "crop position".
      */
