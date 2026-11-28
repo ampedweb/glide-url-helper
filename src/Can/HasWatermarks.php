@@ -20,24 +20,6 @@ trait HasWatermarks
 {
     use HasDimensionParser;
 
-    public static string $MARKPOS_TOP_LEFT = 'top-left';
-
-    public static string $MARKPOS_TOP = 'top';
-
-    public static string $MARKPOS_TOP_RIGHT = 'top-right';
-
-    public static string $MARKPOS_LEFT = 'left';
-
-    public static string $MARKPOS_CENTER = 'center';
-
-    public static string $MARKPOS_RIGHT = 'right';
-
-    public static string $MARKPOS_BOTTOM_LEFT = 'bottom-left';
-
-    public static string $MARKPOS_BOTTOM = 'bottom';
-
-    public static string $MARKPOS_BOTTOM_RIGHT = 'bottom-right';
-
     /**
      * Adds a watermark to the image.
      *

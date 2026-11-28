@@ -15,12 +15,6 @@ use AmpedWeb\GlideUrl\Enums\Rotate;
  */
 trait HasOrientation
 {
-    public static string $ORIENTATION_AUTO = 'auto';
-    public static string $ORIENTATION_0 = '0';
-    public static string $ORIENTATION_90 = '90';
-    public static string $ORIENTATION_180 = '180';
-    public static string $ORIENTATION_270 = '270';
-
     /**
      * Rotate the image/set image orientation.  Default value is `auto`.
      *
