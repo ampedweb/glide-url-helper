@@ -233,6 +233,13 @@ class CropTest extends TestCase
         $this->glideUrl->cropToBoundingBox(50, 50, 10, -1);
     }
 
+    public function testCropToBoundingBoxReportsAnInvalidSizeBeforeANegativeOffset(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+
+        $this->glideUrl->cropToBoundingBox(0, 50, -1, 10);
+    }
+
     public function testCropToBoundingBoxAcceptsAnOffsetOfZero(): void
     {
         $this->glideUrl->cropToBoundingBox(50, 50, 0, 0);

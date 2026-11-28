@@ -115,6 +115,10 @@ trait HasCrop
             ));
         }
 
+        // The size is checked first, so a box wrong in both ways is reported as it was before offsets were checked.
+        $checkedWidth = $this->positiveSize($width);
+        $checkedHeight = $this->positiveSize($height);
+
         if ($x < 0 || $y < 0) {
             throw new InvalidCropException(sprintf(
                 '"%d,%d,%d,%d" is not a Glide bounding box: expected an x and a y of zero or more.',
@@ -125,10 +129,7 @@ trait HasCrop
             ));
         }
 
-        $this->setOrClearParam(
-            'crop',
-            sprintf('%d,%d,%d,%d', $this->positiveSize($width), $this->positiveSize($height), $x, $y),
-        );
+        $this->setOrClearParam('crop', sprintf('%d,%d,%d,%d', $checkedWidth, $checkedHeight, $x, $y));
 
         return $this;
     }
