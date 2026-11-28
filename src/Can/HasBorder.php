@@ -8,49 +8,65 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 use AmpedWeb\GlideUrl\Enums\Border;
+use AmpedWeb\GlideUrl\Values\Colour;
+use AmpedWeb\GlideUrl\Values\Dimension;
 
 /**
- * This trait exposes the image border functionality.
- *
- * @link    https://glide.thephpleague.com/1.0/api/border/
- * @package AmpedWeb\GlideUrl\Can
+ * @link https://glide.thephpleague.com/4.0/api/border/
  */
 trait HasBorder
 {
-    use HasColourParser, HasDimensionParser;
-
     /**
      * Add a border to the image.
      *
-     * @param int|string $width  Border width.  This can be either a relative dimension (See
-     *                           {@link https://glide.thephpleague.com/1.0/api/relative-dimensions/}), in which case the
-     *                           value should be a string, or an absolute value, in  which case the value should be an
-     *                           integer.
-     * @param string     $colour Sets the colour border.
-     *                           See {@link https://glide.thephpleague.com/1.0/api/colors/} for more information on the
-     *                           available colour formats.
-     * @param Border|string $method Sets how the border should be displayed. A Border case, or its value as a
-     *                              string:
-     *                              - Border::Overlay ('overlay'): Place border on top of image (default)
-     *                              - Border::Shrink ('shrink'): Shrink image within border (canvas does not change)
-     *                              - Border::Expand ('expand'): Expands canvas to accommodate border
+     * A shrink border makes Glide fail when twice its width reaches the image's width or height, that is, when it
+     * is half the shorter side or wider. The library cannot check this, because it never sees the image.
+     *
+     * @param int|string|null $width  An absolute width in pixels, or a relative one such as "5w" (See
+     *                                {@link https://glide.thephpleague.com/4.0/api/relative-dimensions/}). No width
+     *                                removes the parameter, whatever colour and method are given.
+     * @param string|null     $colour The colour of the border, required with a width.
+     *                                See {@link https://glide.thephpleague.com/4.0/api/colors/} for the formats.
+     * @param Border|string   $method How the border is drawn. A Border case, or its value as a string:
+     *                                - Border::Overlay ('overlay'): Place border on top of image (default)
+     *                                - Border::Shrink ('shrink'): Shrink image within border (canvas does not
+     *                                  change)
+     *                                - Border::Expand ('expand'): Expands canvas to accommodate border
      *
      * @throws InvalidBorderMethodException
      * @throws InvalidDimensionException
-     * @throws InvalidColourException
-     * @see HasDimensionParser::parseDimension()
+     * @throws InvalidColourException When the colour is missing or in no Glide format.
+     * @see Dimension
      * @see Border
      */
-    public function border(int|string $width, string $colour, Border|string $method = Border::Overlay): static
-    {
-        $borderMethod = Border::tryParse($method) ?? throw new InvalidBorderMethodException();
+    public function border(
+        int|string|null $width = null,
+        ?string $colour = null,
+        Border|string $method = Border::Overlay,
+    ): static {
+        if ($width === null) {
+            $this->setOrClearParam('border', null);
 
-        $this->buildParams['border'] = sprintf(
+            return $this;
+        }
+
+        $borderMethod = Border::tryParse($method) ?? throw new InvalidBorderMethodException(sprintf(
+            '"%s" is not a Glide border method: expected "overlay", "shrink" or "expand".',
+            // Only a string can fail to parse, as every Border case parses to itself.
+            $method instanceof Border ? $method->value : $method,
+        ));
+
+        $borderColour = $colour ?? throw new InvalidColourException(sprintf(
+            'A border of width "%s" needs a colour.',
+            $width,
+        ));
+
+        $this->setOrClearParam('border', sprintf(
             '%s,%s,%s',
-            $this->parseDimension($width),
-            $this->parseColour($colour),
-            $borderMethod->value
-        );
+            Dimension::parse($width)->value,
+            Colour::parse($borderColour)->value,
+            $borderMethod->value,
+        ));
 
         return $this;
     }
