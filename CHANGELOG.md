@@ -79,6 +79,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cropToBoundingBox()` throw `InvalidSizeException` for a width or height of zero or less,
   which Glide ignored. The builder is left as it was. To upgrade, pass a positive size, or call
   `width()`, `height()` or `size()` with no argument to remove the size.
+- `cropToBoundingBox()` throws `InvalidCropException` for an `x` or `y` below zero. Glide
+  applied no crop at all for such a box and served the whole image. Zero is still accepted. To
+  upgrade, pass offsets of zero or more.
 - `border()` and the watermark setters `markWidth()`, `markHeight()`, `markX()`, `markY()` and
   `markPad()` throw `InvalidDimensionException` for a negative dimension, which used to be sent
   as its magnitude (`-5` as `5`). Zero is still accepted. To upgrade, pass the value without

@@ -209,4 +209,43 @@ class CropTest extends TestCase
 
         $this->glideUrl->cropToBoundingBox(10, 0, 30, 40);
     }
+
+    public function testCropToBoundingBoxRejectsANegativeXAndNamesTheBox(): void
+    {
+        $this->expectException(InvalidCropException::class);
+        $this->expectExceptionMessage(
+            '"50,50,-1,10" is not a Glide bounding box: expected an x and a y of zero or more.',
+        );
+
+        $this->glideUrl->cropToBoundingBox(50, 50, -1, 10);
+    }
+
+    public function testCropToBoundingBoxRejectsANegativeYAndNamesTheBox(): void
+    {
+        $this->expectException(InvalidCropException::class);
+        $this->expectExceptionMessage(
+            '"50,50,10,-1" is not a Glide bounding box: expected an x and a y of zero or more.',
+        );
+
+        $this->glideUrl->cropToBoundingBox(50, 50, 10, -1);
+    }
+
+    public function testCropToBoundingBoxAcceptsAnOffsetOfZero(): void
+    {
+        $this->glideUrl->cropToBoundingBox(50, 50, 0, 0);
+
+        $this->assertSame(['crop' => '50,50,0,0'], $this->glideUrl->getParams());
+    }
+
+    public function testARejectedBoundingBoxOffsetLeavesAnEarlierCropInPlace(): void
+    {
+        $this->glideUrl->cropToBoundingBox(10, 20, 30, 40);
+
+        try {
+            $this->glideUrl->cropToBoundingBox(50, 50, -1, 10);
+            $this->fail('cropToBoundingBox(50, 50, -1, 10) did not throw.');
+        } catch (InvalidCropException) {
+            $this->assertSame(['crop' => '10,20,30,40'], $this->glideUrl->getParams());
+        }
+    }
 }

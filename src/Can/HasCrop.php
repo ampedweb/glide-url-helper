@@ -87,10 +87,13 @@ trait HasCrop
      *
      * The top-left corner of the crop is specified as ($x, $y). No arguments remove the parameter.
      *
-     * @param ?int $x X ordinate of crop origin
-     * @param ?int $y Y ordinate of crop origin
+     * Glide applies no crop at all when $x or $y is negative, so the library rejects one. It also applies none when
+     * the corner lies outside the image, which the library cannot check, because it never sees the image.
      *
-     * @throws InvalidCropException When some of the four arguments are given but not all.
+     * @param ?int $x X ordinate of crop origin, zero or more
+     * @param ?int $y Y ordinate of crop origin, zero or more
+     *
+     * @throws InvalidCropException When some of the four arguments are given but not all, or $x or $y is negative.
      * @throws InvalidSizeException When $width or $height is zero or negative.
      */
     public function cropToBoundingBox(?int $width = null, ?int $height = null, ?int $x = null, ?int $y = null): static
@@ -108,6 +111,16 @@ trait HasCrop
                 '"%s" is not a Glide bounding box: expected a width, a height, an x and a y, or none of them to '
                 . 'clear it.',
                 implode(',', array_map(static fn (?int $value): string => $value === null ? 'null' : (string) $value, $box)),
+            ));
+        }
+
+        if ($x < 0 || $y < 0) {
+            throw new InvalidCropException(sprintf(
+                '"%d,%d,%d,%d" is not a Glide bounding box: expected an x and a y of zero or more.',
+                $width,
+                $height,
+                $x,
+                $y,
             ));
         }
 
