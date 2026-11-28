@@ -64,20 +64,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a class of your own that uses one of them raises `Error: Call to undefined method`. To
   upgrade, wrap `FluentUrlBuilder` in that class and call the builder.
 - Calling a setter with no argument removes its parameter, for every setter that writes one
-  parameter, so Glide falls back to its own behaviour. To keep sending a value, pass it. These
-  setters used to write a value instead:
+  parameter. The Glide server then uses the value its `defaults` option or a preset in the URL
+  sets for that parameter, and Glide's own behaviour when neither sets one. A value in the URL
+  overrides both, so where a server default or a preset sets a parameter, the value these
+  setters used to write overrode it and no longer does: `preset('soft')->blur()` used to send
+  `blur=0` and now leaves the preset's blur in force. To keep sending a value, pass it
+  (`blur(0)`). These setters used to write a value instead:
   - `markPos()` wrote `center`. Glide's default is `bottom-right`, so a watermark whose
     position was set with `markPos()` and no argument now renders in the bottom-right corner
     instead of the centre. To keep it centred, call `markPos(Position::Centre)`.
   - `bri()`, `con()`, `sharp()` and `blur()` wrote 0, and `gam()` wrote 1.0, as did their
-    aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent,
-    Glide skips the adjustment. On Glide's GD driver, `bri(0)`, `sharp(0)`, `blur(0)` and
-    `gam(1.0)` render pixel for pixel the same as no parameter, but `con(0)` does not: a
-    contrast of 0 changes some pixels by rounding. So `con()` with no argument now leaves the
-    image untouched, where it used to apply that rounding.
+    aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent
+    and no server default or preset setting it, Glide skips the adjustment. On Glide's GD
+    driver, `bri(0)`, `sharp(0)`, `blur(0)` and `gam(1.0)` render pixel for pixel the same as
+    no parameter, but `con(0)` does not: a contrast of 0 changes some pixels by rounding. So
+    `con()` with no argument now leaves the image untouched, where it used to apply that
+    rounding.
   - `pixel()` and `pixelate()` wrote 0, which makes a Glide 4.2 server throw.
   - `dpr()` wrote 1, `markFit()` wrote `contain` and `markAlpha()` wrote 100. These are
-    Glide's own defaults, so the image does not change.
+    Glide's own defaults, so the image changes only where a server default or a preset sets
+    one of them.
 - `width()`, `height()`, `size()`, `crop()`, `cropToPosition()`, `cropToFocalPoint()` and
   `cropToBoundingBox()` throw `InvalidSizeException` for a width or height of zero or less,
   which Glide ignored. The builder is left as it was. To upgrade, pass a positive size, or call

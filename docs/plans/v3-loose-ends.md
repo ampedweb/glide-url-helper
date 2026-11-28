@@ -90,6 +90,16 @@ Approval, given on 2026-11-28:
 - **Run mode: in order.** Stages 3 and 4 are independent of each other and run one after the other, in the
   main checkout, with no worktrees.
 
+Rulings changed after implementation, on 2026-11-28:
+
+- **Ruling 3 is reversed.** The stage 2 review showed that an empty `mark` is not dead: Glide merges URL
+  values over the server's `defaults` and presets (`vendor/league/glide/src/Server.php`:
+  `array_merge($all, $params)`), so `mark=` switches off a watermark the server sets. Row 4 tested a server
+  with no defaults. Stage 2 was reverted, and `mark('')` sends an empty `mark` again, with a render test.
+- **Wording corrected.** For the same reason, a setter called with no argument falls back to the server's
+  defaults or a preset where one sets the parameter, and to Glide's own default only otherwise.
+  `CHANGELOG.md`, `README.md` and the `WritesParams` docblock now say so.
+
 ## 5. Stages
 
 Every pair of stages that shares a file is ordered by a dependency path. Stages 3 and 4 share no file and

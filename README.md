@@ -133,7 +133,9 @@ echo $glide->url(), PHP_EOL;
 Things to know
 ------------
 
-* A setter called with no argument removes its parameter, so Glide falls back to its own default.
+* A setter called with no argument removes its parameter. The Glide server then uses the value its
+  `defaults` option or a preset sets, and Glide's own default when neither sets one. A value in the URL
+  overrides both, so pass the value to override a server default or a preset: `blur(0)`, not `blur()`.
   `crop()`, `cropToPosition()` and `cropToFocalPoint()` take required arguments; remove what they set
   with `size()` and `fit()`.
 * A format method such as `webp()` sets the quality too, so called without a quality it removes one set
