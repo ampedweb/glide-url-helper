@@ -71,8 +71,6 @@ dependency on the tested path fails the suite.
   prove it is enforced, never in `src`.
 - Declare nullable parameters explicitly (`?int $width = null`). The implicit form (`int $width = null`) is
   deprecated since PHP 8.4 and fails the suite.
-- Read the traits' public static properties through the using class (`FluentUrlBuilder::$ORIENTATION_270`), not
-  the trait (`HasOrientation::$ORIENTATION_270`), which PHP deprecates.
 
 ## Branching and releases
 

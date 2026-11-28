@@ -30,8 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   signed URL as before.
 - Methods and properties declare native types, and fluent methods return `static`. An argument
   of the wrong type raises a `TypeError` instead of a library exception or a PHP warning. A
-  subclass that overrides a method or redeclares a property must match the new type, and
-  assigning a non-string to one of the public static properties raises a `TypeError`. Calling
+  subclass that overrides a method or redeclares a property must match the new type. Calling
   `getPath()` or `url()` before `setPath()` raises an uninitialised property `Error` instead of
   a `TypeError`.
 - The constant interfaces `Border`, `Crop`, `Filter`, `Fit`, `Flip`, `Position` and `Rotate`
@@ -70,12 +69,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `SignatureValidationServiceInterface`. Nothing in this package used it, and framework
   integrations define their own.
+- The public static properties `$ORIENTATION_*` and `$MARKPOS_*`. Pass a `Rotate` or `Position`
+  case instead, or its string value. Reading one raises an
+  `Error: Access to undeclared static property`. To upgrade, replace each property with its case:
+  - `$ORIENTATION_AUTO`, `$ORIENTATION_0`, `$ORIENTATION_90`, `$ORIENTATION_180`,
+    `$ORIENTATION_270` become `Rotate::Auto`, `Rotate::R0`, `Rotate::R90`, `Rotate::R180`,
+    `Rotate::R270`.
+  - `$MARKPOS_TOP_LEFT`, `$MARKPOS_TOP`, `$MARKPOS_TOP_RIGHT`, `$MARKPOS_LEFT`,
+    `$MARKPOS_CENTER`, `$MARKPOS_RIGHT`, `$MARKPOS_BOTTOM_LEFT`, `$MARKPOS_BOTTOM`,
+    `$MARKPOS_BOTTOM_RIGHT` become `Position::TopLeft`, `Position::Top`, `Position::TopRight`,
+    `Position::Left`, `Position::Centre`, `Position::Right`, `Position::BottomLeft`,
+    `Position::Bottom`, `Position::BottomRight`.
 
 ### Fixed
 - Nullable parameters are now declared explicitly (`?int $width = null`), removing the
   implicit nullable parameter deprecation raised by PHP 8.4 and later.
-- Tests no longer read the orientation static properties through the `HasOrientation` trait,
-  which PHP deprecates.
 - `markFit()` now throws `InvalidMarkFitException`, as documented, instead of `InvalidFitException`.
   Code that catches `InvalidFitException` around `markFit()` must catch `InvalidMarkFitException`
   or `GlideUrlException` instead.
