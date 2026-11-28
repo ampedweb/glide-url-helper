@@ -34,8 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `dpr()` accepts a float, such as `dpr(1.5)`, which Glide reads as given.
 - `fit()`, `bg()`, `background()`, `border()` and `cropToBoundingBox()` can be called with no
   argument, which removes their parameter. `cropToBoundingBox()` with some of its four
-  arguments but not all throws `InvalidCropException`, and `border()` with a width but no
-  colour throws `InvalidColourException`.
+  arguments but not all throws `InvalidCropException`. `border()` with a width but no colour
+  throws `InvalidColourException`, and with a colour but no width throws
+  `InvalidDimensionException`.
 - `AmpedWeb\GlideUrl\Values\Colour` and `AmpedWeb\GlideUrl\Values\Dimension` validate a
   colour and a dimension the way the setters do. `Colour::parse()` and `Dimension::parse()`
   return an object whose `value` is what Glide receives, or throw `InvalidColourException` or

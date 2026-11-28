@@ -24,8 +24,8 @@ trait HasBorder
      *
      * @param int|string|null $width  An absolute width in pixels, or a relative one such as "5w" (See
      *                                {@link https://glide.thephpleague.com/4.0/api/relative-dimensions/}). No width
-     *                                removes the parameter, whatever colour and method are given.
-     * @param string|null     $colour The colour of the border, required with a width.
+     *                                and no colour removes the parameter.
+     * @param string|null     $colour The colour of the border, required with a width and rejected without one.
      *                                See {@link https://glide.thephpleague.com/4.0/api/colors/} for the formats.
      * @param Border|string   $method How the border is drawn. A Border case, or its value as a string:
      *                                - Border::Overlay ('overlay'): Place border on top of image (default)
@@ -34,8 +34,8 @@ trait HasBorder
      *                                - Border::Expand ('expand'): Expands canvas to accommodate border
      *
      * @throws InvalidBorderMethodException
-     * @throws InvalidDimensionException
-     * @throws InvalidColourException When the colour is missing or in no Glide format.
+     * @throws InvalidDimensionException When the width is missing beside a colour, or is not a Glide dimension.
+     * @throws InvalidColourException When the colour is missing beside a width, or is in no Glide format.
      * @see Dimension
      * @see Border
      */
@@ -44,6 +44,10 @@ trait HasBorder
         ?string $colour = null,
         Border|string $method = Border::Overlay,
     ): static {
+        if ($width === null && $colour !== null) {
+            throw new InvalidDimensionException(sprintf('A border of colour "%s" needs a width.', $colour));
+        }
+
         if ($width === null) {
             $this->setOrClearParam('border', null);
 

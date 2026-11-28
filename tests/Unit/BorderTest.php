@@ -72,6 +72,26 @@ class BorderTest extends TestCase
         $this->glideUrl->border(8);
     }
 
+    public function testBorderWithAColourAndNoWidthThrows(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('A border of colour "red" needs a width.');
+
+        $this->glideUrl->border(null, 'red');
+    }
+
+    public function testARejectedBorderWithNoWidthLeavesTheBuilderAsItWas(): void
+    {
+        $this->glideUrl->border(5, 'red');
+
+        try {
+            $this->glideUrl->border(colour: 'blue');
+            $this->fail("border(colour: 'blue') did not throw.");
+        } catch (InvalidDimensionException) {
+            $this->assertSame(['border' => '5,red,overlay'], $this->glideUrl->getParams());
+        }
+    }
+
     public function testBorderStoresTheStringValueOfACase(): void
     {
         $this->glideUrl->border(1, '000000', Border::Expand);
