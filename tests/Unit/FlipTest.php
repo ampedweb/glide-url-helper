@@ -11,34 +11,35 @@ use AmpedWeb\GlideUrl\Tests\TestCase;
 class FlipTest extends TestCase
 {
 
-    public function testFlipRejectsInvalidInput(): void
+    public function testFlipRejectsInvalidInputNamingIt(): void
     {
-        $invalidInput = 'foo';
         $this->expectException(InvalidFlipException::class);
-        $this->glideUrl->flip($invalidInput);
+        $this->expectExceptionMessage('"foo" is not a Glide flip');
+
+        $this->glideUrl->flip('foo');
+    }
+
+    public function testFlipIsFluent(): void
+    {
+        $this->assertSame($this->glideUrl, $this->glideUrl->flip(Flip::Vertical));
     }
 
     public function testFlipSetsCorrectValueV(): void
     {
         $this->glideUrl->flip(Flip::Vertical);
-        $this->assertEquals('v', $this->glideUrl->getParams()['flip']);
+        $this->assertSame('v', $this->glideUrl->getParams()['flip']);
     }
 
     public function testFlipSetsCorrectValueH(): void
     {
         $this->glideUrl->flip(Flip::Horizontal);
-        $this->assertEquals('h', $this->glideUrl->getParams()['flip']);
+        $this->assertSame('h', $this->glideUrl->getParams()['flip']);
     }
 
     public function testFlipSetsCorrectValueBoth(): void
     {
         $this->glideUrl->flip(Flip::Both);
-        $this->assertEquals('both', $this->glideUrl->getParams()['flip']);
-    }
-
-    public function testFlipParsesItsGlideValueIntoTheCase(): void
-    {
-        $this->assertSame(Flip::Vertical, Flip::tryParse('v'));
+        $this->assertSame('both', $this->glideUrl->getParams()['flip']);
     }
 
     public function testFlipAcceptsTheGlideValueAsAString(): void
@@ -50,6 +51,12 @@ class FlipTest extends TestCase
     public function testFlipAcceptsTheVerticalGlideValueAsAString(): void
     {
         $this->glideUrl->flip('v');
+        $this->assertSame('v', $this->glideUrl->getParams()['flip']);
+    }
+
+    public function testALaterFlipReplacesAnEarlierOne(): void
+    {
+        $this->glideUrl->flip(Flip::Horizontal)->flip(Flip::Vertical);
         $this->assertSame('v', $this->glideUrl->getParams()['flip']);
     }
 

@@ -8,25 +8,14 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidOrientationException;
 use AmpedWeb\GlideUrl\Enums\Rotate;
 
 /**
- * Trait Orientation
- *
- * @see     https://glide.thephpleague.com/1.0/api/orientation/
- * @package AmpedWeb\GlideUrl\Can
+ * @link https://glide.thephpleague.com/4.0/api/orientation/
  */
 trait HasOrientation
 {
-    public static string $ORIENTATION_AUTO = 'auto';
-    public static string $ORIENTATION_0 = '0';
-    public static string $ORIENTATION_90 = '90';
-    public static string $ORIENTATION_180 = '180';
-    public static string $ORIENTATION_270 = '270';
-
     /**
-     * Rotate the image/set image orientation.  Default value is `auto`.
+     * Rotate the image, or set its orientation from its Exif data with `auto`.
      *
-     * The `auto` option uses Exif data to decide on orientation.
-     *
-     * If $orientation is not passed, or `null` is passed, the orientation Glide parameter is removed
+     * With no argument the parameter is removed, and Glide uses its default of `auto`.
      *
      * @param Rotate|int|string|null $orientation A Rotate case, or its value as a string or integer:
      *                                           - Rotate::Auto ('auto')
@@ -35,7 +24,7 @@ trait HasOrientation
      *                                           - Rotate::R180 ('180' or 180)
      *                                           - Rotate::R270 ('270' or 270)
      *
-     * @throws InvalidOrientationException
+     * @throws InvalidOrientationException When a string or integer matches no Rotate case.
      */
     public function orientation(Rotate|int|string|null $orientation = null): static
     {
@@ -47,7 +36,13 @@ trait HasOrientation
         // Rotate is backed by strings, so documented integers such as 90 are parsed in string form.
         $rotation = is_int($orientation) ? (string) $orientation : $orientation;
 
-        $parsedRotation = Rotate::tryParse($rotation) ?? throw new InvalidOrientationException();
+        $parsedRotation = is_string($rotation)
+            ? Rotate::tryParse($rotation) ?? throw new InvalidOrientationException(sprintf(
+                '"%s" is not a Glide orientation: expected one of "%s".',
+                $rotation,
+                implode('", "', array_column(Rotate::cases(), 'value')),
+            ))
+            : $rotation;
 
         $this->buildParams['or'] = $parsedRotation->value;
 

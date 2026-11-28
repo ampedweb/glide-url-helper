@@ -4,25 +4,51 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-
+use AmpedWeb\GlideUrl\Exceptions\InvalidCropException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidCropPositionException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidSizeException;
 use AmpedWeb\GlideUrl\Enums\Crop;
+use AmpedWeb\GlideUrl\Enums\Fit;
+use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class CropTest extends TestCase
 {
-
     public function testCropIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->crop(20, 30));
+        $this->assertSame($this->glideUrl, $this->glideUrl->crop(20, 30));
     }
 
     public function testCropSetsCorrectValues(): void
     {
         $this->glideUrl->crop(100, 200);
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-        $this->assertEquals('crop', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testALaterCropReplacesAnEarlierOne(): void
+    {
+        $this->glideUrl->fit(Fit::Max)->crop(100, 200)->crop(30, 40);
+
+        $this->assertSame(30, $this->glideUrl->getParams()['w']);
+        $this->assertSame(40, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testCropRejectsANegativeWidth(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+        $this->expectExceptionMessage('-1 is not a Glide size');
+
+        $this->glideUrl->crop(-1, 5);
+    }
+
+    public function testCropToPositionRejectsAZeroHeight(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+
+        $this->glideUrl->cropToPosition(10, 0, Crop::Top);
     }
 
     public function testCropToPositionRejectsInvalidInput(): void
@@ -30,25 +56,22 @@ class CropTest extends TestCase
         $invalidInput = 'foo';
 
         $this->expectException(InvalidCropPositionException::class);
+        $this->expectExceptionMessage('"foo"');
+
         $this->glideUrl->cropToPosition(1, 2, $invalidInput);
     }
 
     public function testCropToPositionIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->cropToPosition(1, 2, Crop::BottomLeft));
+        $this->assertSame($this->glideUrl, $this->glideUrl->cropToPosition(1, 2, Crop::BottomLeft));
     }
-    
+
     public function testCropToPositionSetsCorrectValues(): void
     {
         $this->glideUrl->cropToPosition(100, 200, Crop::BottomLeft);
-        $this->assertEquals('crop-bottom-left', $this->glideUrl->getParams()['fit']);
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-    }
-
-    public function testCropParsesItsGlideValueIntoTheCase(): void
-    {
-        $this->assertSame(Crop::Centre, Crop::tryParse('crop-center'));
+        $this->assertSame('crop-bottom-left', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
     }
 
     public function testCropToPositionAcceptsTheGlideValueAsAString(): void
@@ -57,51 +80,133 @@ class CropTest extends TestCase
         $this->assertSame('crop-bottom-left', $this->glideUrl->getParams()['fit']);
     }
 
+    public function testCropToFocalPointRejectsAZeroWidth(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+
+        $this->glideUrl->cropToFocalPoint(0, 50, 50, 50);
+    }
+
+    public function testCropToFocalPointClampsANegativeFocalPointToAUrlGlideRenders(): void
+    {
+        $this->glideUrl->cropToFocalPoint(50, 50, -5, 40);
+
+        $this->assertSame('crop-0-40', $this->glideUrl->getParams()['fit']);
+
+        $image = new GlideServer()->render($this->glideUrl->url());
+        $this->assertSame([50, 50], [imagesx($image), imagesy($image)]);
+    }
+
+    public function testCropToFocalPointClampsAFocalPointAboveOneHundred(): void
+    {
+        $this->glideUrl->cropToFocalPoint(10, 10, 30, 150);
+
+        $this->assertSame('crop-30-100', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testCropToFocalPointRejectsAZoomThatIsNotANumber(): void
+    {
+        $this->expectException(InvalidCropException::class);
+        $this->expectExceptionMessage('NAN');
+
+        $this->glideUrl->cropToFocalPoint(10, 10, 50, 50, NAN);
+    }
+
     public function testCropToFocalPointIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->cropToFocalPoint(100, 200, 30, 40));
+        $this->assertSame($this->glideUrl, $this->glideUrl->cropToFocalPoint(100, 200, 30, 40));
     }
 
     public function testCropToFocalPointSetsCorrectUnzoomedValues(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40);
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-        $this->assertEquals('crop-30-40', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop-30-40', $this->glideUrl->getParams()['fit']);
     }
 
     public function testCropToFocalPointSetsCorrectZoomedValues(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40, 50);
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-        $this->assertEquals('crop-30-40-50', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop-30-40-50', $this->glideUrl->getParams()['fit']);
     }
 
     public function testCropToFocalPointClampsZoomValue(): void
     {
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40, 500);
 
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-        $this->assertEquals('crop-30-40-100', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop-30-40-100', $this->glideUrl->getParams()['fit']);
 
         $this->glideUrl->cropToFocalPoint(100, 200, 30, 40, -500);
 
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
-        $this->assertEquals(200, $this->glideUrl->getParams()['h']);
-        $this->assertEquals('crop-30-40-1', $this->glideUrl->getParams()['fit']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(200, $this->glideUrl->getParams()['h']);
+        $this->assertSame('crop-30-40-1', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testCropToBoundingBoxRejectsAZeroWidth(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+
+        $this->glideUrl->cropToBoundingBox(0, 20, 30, 40);
+    }
+
+    public function testCropToBoundingBoxWithNoArgumentsRemovesACropSetBefore(): void
+    {
+        $this->glideUrl->cropToBoundingBox(10, 20, 30, 40)->cropToBoundingBox();
+
+        $this->assertArrayNotHasKey('crop', $this->glideUrl->getParams());
+    }
+
+    public function testCropToBoundingBoxRejectsAPartialBox(): void
+    {
+        $this->expectException(InvalidCropException::class);
+        $this->expectExceptionMessage('"10,20,30,null"');
+
+        $this->glideUrl->cropToBoundingBox(10, 20, 30);
     }
 
     public function testCropToBoundingBoxIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->cropToBoundingBox(10, 20, 30, 40));
+        $this->assertSame($this->glideUrl, $this->glideUrl->cropToBoundingBox(10, 20, 30, 40));
     }
 
     public function testCropToBoundingBoxSetsCorrectValues(): void
     {
         $this->glideUrl->cropToBoundingBox(10, 20, 30, 40);
 
-        $this->assertEquals('10,20,30,40', $this->glideUrl->getParams()['crop']);
+        $this->assertSame('10,20,30,40', $this->glideUrl->getParams()['crop']);
+    }
+
+    public function testCropLeavesEveryParameterAsItWasWhenTheHeightIsRejected(): void
+    {
+        $this->glideUrl->crop(7, 8);
+
+        try {
+            $this->glideUrl->crop(10, 0);
+            $this->fail('crop(10, 0) did not throw.');
+        } catch (InvalidSizeException) {
+            $this->assertSame(['w' => 7, 'h' => 8, 'fit' => 'crop'], $this->glideUrl->getParams());
+        }
+    }
+
+    public function testCropToFocalPointClampsBothOffsetsAtBothEnds(): void
+    {
+        $this->glideUrl->cropToFocalPoint(50, 50, 150, -5);
+        $this->assertSame('crop-100-0', $this->glideUrl->getParams()['fit']);
+
+        $this->glideUrl->cropToFocalPoint(50, 50, -5, 150);
+        $this->assertSame('crop-0-100', $this->glideUrl->getParams()['fit']);
+    }
+
+    public function testCropToBoundingBoxRejectsAZeroHeight(): void
+    {
+        $this->expectException(InvalidSizeException::class);
+
+        $this->glideUrl->cropToBoundingBox(10, 0, 30, 40);
     }
 }

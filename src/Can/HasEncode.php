@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 use AmpedWeb\GlideUrl\Enums\Format;
+use AmpedWeb\GlideUrl\Exceptions\InvalidFormatException;
 
 /**
- * Trait Encode
+ * Each format method sets the format and replaces the quality, so a format method called without a quality clears
+ * one set earlier; pass the quality to the format method, or call quality() after it. format() and quality() each
+ * write only their own parameter.
  *
- * @see https://glide.thephpleague.com/1.0/api/encode/
- * @package AmpedWeb\GlideUrl\Can
+ * @see https://glide.thephpleague.com/4.0/api/encode/
  */
 trait HasEncode
 {
-    /**
-     * Encode the image to AVIF
-     */
     public function avif(?int $quality = null): static
     {
         return $this->encodeAs(Format::Avif, $quality);
     }
 
     /**
-     * Encode the image to GIF
+     * Encode the image to GIF. Glide 4.2 does not pass a quality to the GIF encoder, so $quality has no effect on
+     * the image.
      */
     public function gif(?int $quality = null): static
     {
@@ -38,17 +38,11 @@ trait HasEncode
         return $this->encodeAs(Format::Heic, $quality);
     }
 
-    /**
-     * Encode the image to JPEG
-     */
     public function jpeg(?int $quality = null): static
     {
         return $this->encodeAs(Format::Jpeg, $quality);
     }
 
-    /**
-     * Encode the image to Progressive JPEG
-     */
     public function pjpeg(?int $quality = null): static
     {
         return $this->encodeAs(Format::ProgressiveJpeg, $quality);
@@ -63,7 +57,8 @@ trait HasEncode
     }
 
     /**
-     * Encode the image to PNG
+     * Encode the image to PNG. Glide 4.2 does not pass a quality to the PNG encoder, so $quality has no effect on
+     * the image.
      */
     public function png(?int $quality = null): static
     {
@@ -78,35 +73,48 @@ trait HasEncode
         return $this->encodeAs(Format::Tiff, $quality);
     }
 
-    /**
-     * Encode the image to WebP
-     */
     public function webp(?int $quality = null): static
     {
         return $this->encodeAs(Format::Webp, $quality);
     }
 
     /**
-     * Defines the quality of the image.  Use values between 0 and 100.
+     * Set the output format from a case or its Glide value, leaving the quality as it is. No argument removes the
+     * parameter, so Glide keeps the source image's format, or encodes to JPEG when it cannot encode that format.
+     *
+     * @throws InvalidFormatException When a string matches no format.
      */
-    public function quality(?int $quality = null): static
+    public function format(Format|string|null $format = null): static
     {
-        unset($this->buildParams['q']);
+        $parsedFormat = is_string($format) ? $this->parseFormat($format) : $format;
 
-        if ($quality !== null) {
-            $this->buildParams['q'] = $quality;
-        }
+        $this->setOrClearParam('fm', $parsedFormat?->value);
 
         return $this;
     }
 
     /**
-     * Sets Glide's format parameter and replaces the quality, so a format call without a quality
-     * clears one set earlier.
+     * Set the quality, clamped to 0 to 100, because Glide discards a value outside that range. No argument removes
+     * the parameter, so Glide uses its default.
      */
+    public function quality(?int $quality = null): static
+    {
+        $this->setOrClearParam('q', $quality === null ? null : $this->clamp($quality, 0, 100));
+
+        return $this;
+    }
+
     private function encodeAs(Format $format, ?int $quality): static
     {
-        $this->buildParams['fm'] = $format->value;
-        return $this->quality($quality);
+        return $this->format($format)->quality($quality);
+    }
+
+    private function parseFormat(string $format): Format
+    {
+        return Format::tryFrom($format) ?? throw new InvalidFormatException(sprintf(
+            '"%s" is not a Glide format: expected one of %s.',
+            $format,
+            implode(', ', array_map(fn (Format $case): string => $case->value, Format::cases())),
+        ));
     }
 }

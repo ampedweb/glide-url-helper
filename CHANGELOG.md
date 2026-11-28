@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-###Types of changes
+### Types of changes
 - Added for new features.
 - Changed for changes in existing functionality.
 - Deprecated for soon-to-be removed features.
@@ -22,18 +22,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Imagick or vips driver for them, and Glide 4.2 or later for JPEG XL.
 - A `Format` enum lists Glide's `fm` values: `Avif`, `Gif`, `Heic`, `Jpeg`, `ProgressiveJpeg`,
   `JpegXl`, `Png`, `Tiff` and `Webp`.
+- `format()` sets the output format from a `Format` case or its Glide value and leaves the
+  quality as it is, so `quality(60)->format('webp')` sends `q=60`. With no argument it removes
+  `fm`. An unknown string throws the new `InvalidFormatException`.
+- `Fit` has a `Cover` case (`cover`).
+- `Fit::tryResolve()` returns the `Fit` or `Crop` case for a case or its string value, or `null`
+  when the string matches neither.
+- `fit()` and `markFit()` accept a `Crop` case or its value as well as a `Fit` case or its
+  value, for example `fit(Crop::TopLeft)` or `fit('crop-top-left')`. Glide reads `crop`,
+  `cover` and every crop position as `cover`, cropping to the position given.
+- `dpr()` accepts a float, such as `dpr(1.5)`, which Glide reads as given.
+- `fit()`, `bg()`, `background()`, `border()` and `cropToBoundingBox()` can be called with no
+  argument, which removes their parameter. `cropToBoundingBox()` with some of its four
+  arguments but not all throws `InvalidCropException`. `border()` with a width but no colour
+  throws `InvalidColourException`, and with a colour but no width throws
+  `InvalidDimensionException`.
+- `AmpedWeb\GlideUrl\Values\Colour` and `AmpedWeb\GlideUrl\Values\Dimension` validate a
+  colour and a dimension the way the setters do. `Colour::parse()` and `Dimension::parse()`
+  return an object whose `value` is what Glide receives, or throw `InvalidColourException` or
+  `InvalidDimensionException`. `Colour::NAMES` lists the 141 colour names Glide recognises.
+- Every exception the library throws has a message that names the rejected value.
 
 ### Changed
-- PHP ^8.5 is now required. The package is tested on PHP 8.5 and 8.6.
+- PHP ^8.4 is now required. The package is tested on PHP 8.4 and 8.5.
 - `league/glide` ^4.2 is now required (was ^3.0), which requires intervention/image ^4.2. An
-  application must upgrade its Glide server to 4.2 or later. The same input produces the same
-  signed URL as before.
+  application must upgrade its Glide server to 4.2 or later. The Glide upgrade on its own
+  leaves the signed URL for the same input unchanged.
 - Methods and properties declare native types, and fluent methods return `static`. An argument
-  of the wrong type raises a `TypeError` instead of a library exception or a PHP warning. A
-  subclass that overrides a method or redeclares a property must match the new type, and
-  assigning a non-string to one of the public static properties raises a `TypeError`. Calling
-  `getPath()` or `url()` before `setPath()` raises an uninitialised property `Error` instead of
-  a `TypeError`.
+  of the wrong type raises a `TypeError` instead of a library exception or a PHP warning.
+  Calling `getPath()` or `url()` before `setPath()` raises an uninitialised property `Error`
+  instead of a `TypeError`.
+- `FluentUrlBuilder` is `final`, and its properties and helper methods are private, so it can
+  no longer be extended, and a test double that extends it, such as a PHPUnit mock, can no
+  longer be made. To upgrade, wrap the builder in a class of your own that calls it, and in a
+  test use a real builder: `new FluentUrlBuilder(UrlBuilderFactory::create('/img/', 'a-key'))`.
+- The traits in the `AmpedWeb\GlideUrl\Can` namespace are internal to `FluentUrlBuilder`. They
+  now call each other and the private helpers of `AmpedWeb\GlideUrl\Concerns\WritesParams`, so
+  a class of your own that uses one of them raises `Error: Call to undefined method`. To
+  upgrade, wrap `FluentUrlBuilder` in that class and call the builder.
+- Calling a setter with no argument removes its parameter, for every setter that writes one
+  parameter, so Glide falls back to its own behaviour. To keep sending a value, pass it. These
+  setters used to write a value instead:
+  - `markPos()` wrote `center`. Glide's default is `bottom-right`, so a watermark whose
+    position was set with `markPos()` and no argument now renders in the bottom-right corner
+    instead of the centre. To keep it centred, call `markPos(Position::Centre)`.
+  - `bri()`, `con()`, `sharp()` and `blur()` wrote 0, and `gam()` wrote 1.0, as did their
+    aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent,
+    Glide skips the adjustment. On Glide's GD driver, `bri(0)`, `sharp(0)`, `blur(0)` and
+    `gam(1.0)` render pixel for pixel the same as no parameter, but `con(0)` does not: a
+    contrast of 0 changes some pixels by rounding. So `con()` with no argument now leaves the
+    image untouched, where it used to apply that rounding.
+  - `pixel()` and `pixelate()` wrote 0, which makes a Glide 4.2 server throw.
+  - `dpr()` wrote 1, `markFit()` wrote `contain` and `markAlpha()` wrote 100. These are
+    Glide's own defaults, so the image does not change.
+- `width()`, `height()`, `size()`, `crop()`, `cropToPosition()`, `cropToFocalPoint()` and
+  `cropToBoundingBox()` throw `InvalidSizeException` for a width or height of zero or less,
+  which Glide ignored. The builder is left as it was. To upgrade, pass a positive size, or call
+  `width()`, `height()` or `size()` with no argument to remove the size.
+- `border()` and the watermark setters `markWidth()`, `markHeight()`, `markX()`, `markY()` and
+  `markPad()` throw `InvalidDimensionException` for a negative dimension, which used to be sent
+  as its magnitude (`-5` as `5`). Zero is still accepted. To upgrade, pass the value without
+  its sign.
+- `bg()`, `background()` and `border()` throw `InvalidColourException` for a hex colour whose
+  alpha is written in hex digits, such as `AFFF`, `ABCD` or `FFFFFFAA`. Glide reads the alpha
+  as one or two decimal digits, so it did not read these as written. To upgrade, write the
+  alpha in decimal digits: `5FFF` or `50FFFFFF` for white at half opacity.
+- `markFit()` accepts only the fits Glide's watermark code honours: `contain`, `max`,
+  `stretch`, `crop` and the nine crop positions. `fill` and `fill-max`, which Glide ignored for
+  a watermark, now throw `InvalidMarkFitException`, as does the new `cover`. To upgrade, use
+  one of the accepted fits, or call `markFit()` with no argument for Glide's default of
+  `contain`.
+- `quality()`, and the quality given to a format method such as `webp()`, is clamped to 0 to
+  100. A value outside that range used to be sent as given, and Glide then encoded at its
+  default of 85; it now encodes at 100 or 0. To keep Glide's default, pass no quality.
+- `preset()` keeps its own presets in `p` when the parameter array also has a `p`, which used
+  to replace them. `preset([])` writes no `p`, where it used to write an empty one. To
+  upgrade, pass every preset in the first argument.
 - The constant interfaces `Border`, `Crop`, `Filter`, `Fit`, `Flip`, `Position` and `Rotate`
   are now string-backed enums in the `AmpedWeb\GlideUrl\Enums` namespace, with PascalCase case
   names. `fit()`, `markFit()`, `markPos()`, `cropToPosition()`, `border()`, `filt()`,
@@ -70,12 +134,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - `SignatureValidationServiceInterface`. Nothing in this package used it, and framework
   integrations define their own.
+- The public static properties `$ORIENTATION_*` and `$MARKPOS_*`. Pass a `Rotate` or `Position`
+  case instead, or its string value. Reading one raises an
+  `Error: Access to undeclared static property`. To upgrade, replace each property with its case:
+  - `$ORIENTATION_AUTO`, `$ORIENTATION_0`, `$ORIENTATION_90`, `$ORIENTATION_180`,
+    `$ORIENTATION_270` become `Rotate::Auto`, `Rotate::R0`, `Rotate::R90`, `Rotate::R180`,
+    `Rotate::R270`.
+  - `$MARKPOS_TOP_LEFT`, `$MARKPOS_TOP`, `$MARKPOS_TOP_RIGHT`, `$MARKPOS_LEFT`,
+    `$MARKPOS_CENTER`, `$MARKPOS_RIGHT`, `$MARKPOS_BOTTOM_LEFT`, `$MARKPOS_BOTTOM`,
+    `$MARKPOS_BOTTOM_RIGHT` become `Position::TopLeft`, `Position::Top`, `Position::TopRight`,
+    `Position::Left`, `Position::Centre`, `Position::Right`, `Position::BottomLeft`,
+    `Position::Bottom`, `Position::BottomRight`.
+- The traits `HasColourParser` and `HasDimensionParser`, with their protected methods such as
+  `parseColour()` and `parseDimension()`, and the `$colours` property. To upgrade, use
+  `Colour::parse()`, `Dimension::parse()` and `Colour::NAMES`.
 
 ### Fixed
 - Nullable parameters are now declared explicitly (`?int $width = null`), removing the
   implicit nullable parameter deprecation raised by PHP 8.4 and later.
-- Tests no longer read the orientation static properties through the `HasOrientation` trait,
-  which PHP deprecates.
 - `markFit()` now throws `InvalidMarkFitException`, as documented, instead of `InvalidFitException`.
   Code that catches `InvalidFitException` around `markFit()` must catch `InvalidMarkFitException`
   or `GlideUrlException` instead.
@@ -84,6 +160,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   integer raised a `TypeError` under strict types.
 - Absolute dimensions beyond the integer range now clamp to `PHP_INT_MAX`. Previously they
   wrapped to an unrelated number and raised a warning.
+- `pixel()` and `pixelate()` clamp to 1 to 1000. A size of 0 or less used to be sent as
+  `pixel=0`, which makes a Glide 4.2 server throw; it is now sent as 1.
+- `cropToFocalPoint()` clamps the focal point `x` and `y` to 0 to 100. A negative value used to
+  produce a `fit` Glide cannot read, such as `crop--5-40`. A value above 100 used to be sent as
+  given, which Glide renders as a centred crop; it is now sent as 100, so the crop moves to
+  that edge. To keep a centred crop, pass 50. A zoom of `NAN` throws `InvalidCropException`.
+- A relative dimension loses its leading zeros, so `'007w'` is sent as `'7w'`, which Glide can
+  read.
+- A hex colour or a dimension followed by a newline throws `InvalidColourException` or
+  `InvalidDimensionException`, where it used to be accepted and sent with the newline. To
+  upgrade, trim the value before passing it.
 
 ## [2.0.0] - 2025-03-23
 ### Changed
@@ -114,5 +201,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.0] - 2022-03-14
 
-###Changed
+### Changed
 - Upgrading to league/glide 2.0.0

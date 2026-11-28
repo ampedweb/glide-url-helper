@@ -2,25 +2,23 @@
 
 declare(strict_types=1);
 
-namespace AmpedWeb\GlideUrl\Can;
+namespace AmpedWeb\GlideUrl\Values;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
-use function preg_match;
-use function strtoupper;
 
 /**
- * This trait provide colour parsing functionality.
+ * A colour in one of the formats Glide reads: a colour name, three or six hex digits (RGB), one decimal digit and
+ * three hex digits, or two decimal digits and six hex digits. The leading decimal digits are the alpha, read by
+ * Glide as tenths or hundredths of full opacity, which is why a hex digit there is rejected.
  *
- * Glide supports a variety of color formats. In addition to the 140 color names supported by all modern browsers
- * (listed below), Glide accepts hexadecimal RGB and RBG alpha formats.
- *
- * @package AmpedWeb\GlideUrl\Can
- * @link    https://glide.thephpleague.com/1.0/api/colors/
+ * A name is stored in lower case and hex digits in upper case.
  */
-trait HasColourParser
+final class Colour
 {
-    /** @var list<string> A list of default colour names */
-    protected array $colours = [
+    /**
+     * The colour names Glide recognises, the same set as its own lookup table.
+     */
+    public const array NAMES = [
         'aliceblue',
         'antiquewhite',
         'aqua',
@@ -165,82 +163,36 @@ trait HasColourParser
     ];
 
     /**
-     * Attempt to identify the colour value.
-     *
-     * This function identifies the following colour types:
-     *
-     * - default colours
-     * - 3 digit RGB hex
-     * - 4 digit ARGB hex
-     * - 6 digit RRGGBB hex
-     * - 8 digit AARRGGBB hex
-     *
-     * An InvalidColourException is thrown if the $colour parameter is not one of these types.
-     *
-     * @throws InvalidColourException
+     * Glide's four hex patterns in one, anchored with \z so that a trailing newline does not match.
      */
-    protected function parseColour(string $colour): string
+    private const string HEX_PATTERN = '/^(?:[0-9a-f]{3}|[0-9][0-9a-f]{3}|[0-9a-f]{6}|[0-9]{2}[0-9a-f]{6})\z/i';
+
+    /**
+     * @param string $value The colour as Glide receives it.
+     */
+    private function __construct(public readonly string $value)
     {
-        if ($this->isDefaultColour($colour)) {
-            return strtolower($colour);
+    }
+
+    /**
+     * @throws InvalidColourException If the colour is in none of the accepted formats.
+     */
+    public static function parse(string $colour): self
+    {
+        $name = strtolower($colour);
+
+        if (in_array($name, self::NAMES, true)) {
+            return new self($name);
         }
 
-        if ($this->isThreeDigitRgb($colour) ||
-            $this->isFourDigitArgb($colour) ||
-            $this->isSixDigitRgb($colour) ||
-            $this->isEightDigitArgb($colour)
-        ) {
-            return strtoupper($colour);
+        if (preg_match(self::HEX_PATTERN, $colour) === 1) {
+            return new self(strtoupper($colour));
         }
 
-        throw new InvalidColourException();
-    }
-
-    /**
-     * Is the colour one of the defined default colours?
-     */
-    protected function isDefaultColour(string $colour): bool
-    {
-        return in_array(strtolower($colour), $this->colours);
-    }
-
-    /**
-     * Is the colour a three digit RGB hex?
-     */
-    protected function isThreeDigitRgb(string $colour): bool
-    {
-        $rgbRegex = '/^[0-9A-F]{3}$/';
-
-        return preg_match($rgbRegex, strtoupper($colour)) > 0;
-    }
-
-    /**
-     * Is the colour a four digit ARGB hex?
-     */
-    protected function isFourDigitArgb(string $colour): bool
-    {
-        $argbRegex = '/^[0-9A-F]{4}$/';
-
-        return preg_match($argbRegex, strtoupper($colour)) > 0;
-    }
-
-    /**
-     * Is the colour a six digit RRGGBB hex?
-     */
-    protected function isSixDigitRgb(string $colour): bool
-    {
-        $rgbRegex = '/^[0-9A-F]{6}$/';
-
-        return preg_match($rgbRegex, strtoupper($colour)) > 0;
-    }
-
-    /**
-     * Is the colour an eight digit AARRGGBB hex?
-     */
-    protected function isEightDigitArgb(string $colour): bool
-    {
-        $argbRegex = '/^[0-9A-F]{8}$/';
-
-        return preg_match($argbRegex, strtoupper($colour)) > 0;
+        throw new InvalidColourException(sprintf(
+            '"%s" is not a Glide colour: expected a colour name, three or six hex digits, one decimal digit and '
+            . 'three hex digits, or two decimal digits and six hex digits.',
+            $colour,
+        ));
     }
 }

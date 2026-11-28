@@ -5,113 +5,106 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 /**
- * Exposes image "adjustments" functionality
+ * Brightness, contrast, gamma and sharpness. With no argument each setter removes its parameter, and Glide then
+ * skips that adjustment.
  *
- * @link    https://glide.thephpleague.com/1.0/api/adjustments/
- * @package AmpedWeb\GlideUrl\Can
+ * @link https://glide.thephpleague.com/4.0/api/adjustments/
  */
 trait HasAdjustments
 {
     /**
-     * Adjusts the image brightness. Use values between -100 and +100, where 0 represents no change.
+     * Adjusts the image brightness.
      *
-     * @param int $brightness Brightness - use values between 0 and 100
+     * @param int|null $brightness Clamped to -100 to 100, where 0 is no change. No argument removes the parameter.
      */
-    public function bri(int $brightness = 0): static
+    public function bri(?int $brightness = null): static
     {
-        $brightness = max($brightness, -100);
-        $brightness = min($brightness, 100);
+        $this->setOrClearParam('bri', $brightness === null ? null : $this->clamp($brightness, -100, 100));
 
-        $this->buildParams['bri'] = $brightness;
         return $this;
     }
 
     /**
-     * Adjusts the image brightness.  Use values between -100 and +100, where 0 represents no change.
+     * Alias of bri().
      *
-     * @param int $brightness Brightness - use values between 0 and 100
+     * @param int|null $brightness Clamped to -100 to 100, where 0 is no change. No argument removes the parameter.
      *
      * @see HasAdjustments::bri()
      */
-    public function brightness(int $brightness = 0): static
+    public function brightness(?int $brightness = null): static
     {
         return $this->bri($brightness);
     }
 
     /**
-     * Adjusts the image contrast. Use values between -100 and +100, where 0 represents no change.
+     * Adjusts the image contrast.
      *
-     * @param int $contrast Contrast - use values between 0 and 100
+     * @param int|null $contrast Clamped to -100 to 100. No argument removes the parameter. On the GD driver a
+     *                           contrast of 0 still changes some pixels by rounding, where no argument leaves them.
      */
-    public function con(int $contrast = 0): static
+    public function con(?int $contrast = null): static
     {
-        $contrast = max($contrast, -100);
-        $contrast = min($contrast, 100);
+        $this->setOrClearParam('con', $contrast === null ? null : $this->clamp($contrast, -100, 100));
 
-        $this->buildParams['con'] = $contrast;
         return $this;
     }
 
     /**
-     * Adjusts the image contrast. Use values between -100 and +100, where 0 represents no change.
+     * Alias of con().
      *
-     * @param int $contrast Contrast - use values between 0 and 100
+     * @param int|null $contrast Clamped to -100 to 100. No argument removes the parameter.
      *
      * @see HasAdjustments::con()
      */
-    public function contrast(int $contrast = 0): static
+    public function contrast(?int $contrast = null): static
     {
         return $this->con($contrast);
     }
 
     /**
-     * Adjusts the image gamma. Use values between 0.1 and 9.99.
+     * Adjusts the image gamma.
      *
-     * @param float $gamma Gamma - use values between 0.1 and 9.99
+     * @param float|null $gamma Clamped to 0.1 to 9.99, where 1.0 is no change. No argument removes the parameter.
      */
-    public function gam(float $gamma = 1.0): static
+    public function gam(?float $gamma = null): static
     {
-        $gamma = max($gamma, 0.1);
-        $gamma = min($gamma, 9.99);
+        $this->setOrClearParam('gam', $gamma === null ? null : $this->clamp($gamma, 0.1, 9.99));
 
-        $this->buildParams['gam'] = $gamma;
         return $this;
     }
 
     /**
-     * Adjusts the image gamma. Use values between 0.1 and 9.99.
+     * Alias of gam().
      *
-     * @param float $gamma Gamma - use values between 0.1 and 9.99
+     * @param float|null $gamma Clamped to 0.1 to 9.99, where 1.0 is no change. No argument removes the parameter.
      *
      * @see HasAdjustments::gam()
      */
-    public function gamma(float $gamma = 1.0): static
+    public function gamma(?float $gamma = null): static
     {
         return $this->gam($gamma);
     }
 
     /**
-     * Sharpen the image. Use values between 0 and 100.
+     * Sharpens the image.
      *
-     * @param int $sharpness Shaprness - use values between 0 and 100
+     * @param int|null $sharpness Clamped to 0 to 100, where 0 is no change. No argument removes the parameter.
      */
-    public function sharp(int $sharpness = 0): static
+    public function sharp(?int $sharpness = null): static
     {
-        $sharpness = max($sharpness, 0);
-        $sharpness = min($sharpness, 100);
+        $this->setOrClearParam('sharp', $sharpness === null ? null : $this->clamp($sharpness, 0, 100));
 
-        $this->buildParams['sharp'] = $sharpness;
         return $this;
     }
 
     /**
-     * Sharpen the image. Use values between 0 and 100.
+     * Alias of sharp().
      *
-     * @param int $sharpness Shaprness - use values between 0 and 100
+     * @param int|null $sharpness Clamped to 0 to 100, where 0 is no change. No argument removes the parameter.
      *
      * @see HasAdjustments::sharp()
      */
-    public function sharpen(int $sharpness = 0): static
+    public function sharpen(?int $sharpness = null): static
     {
         return $this->sharp($sharpness);
     }

@@ -5,29 +5,23 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Can;
 
 /**
- * This trait exposes pixel density functionality
- *
- * @link    https://glide.thephpleague.com/1.0/api/pixel-density/
- * @package AmpedWeb\GlideUrl\Can
+ * @link https://glide.thephpleague.com/4.0/api/pixel-density/
  */
 trait HasPixelDensity
 {
     /**
      * Set the device pixel ratio
      *
-     * The device pixel ratio is used to easily convert between CSS pixels and device pixels. This makes it possible to
-     * display images at the correct pixel density on a variety of devices such as Apple devices with Retina Displays
-     * and Android devices. You must specify either a width, a height, or both for this parameter to work. The default
-     * is 1. The maximum value that can be set for $dpr is 8.
+     * The device pixel ratio converts CSS pixels to device pixels, so that an image displays at the correct pixel
+     * density on high-density screens such as Retina displays. Glide multiplies the output width and height by
+     * $ratio; with neither set, it multiplies the source image's own size.
      *
-     * @param int $ratio dpr - minimum is 1 and maximum is 8
+     * @param int|float|null $ratio Clamped to 1 to 8, with a fraction such as 1.5 kept. No argument removes the
+     *                              parameter, so Glide uses its default of 1.
      */
-    public function dpr(int $ratio = 1): static
+    public function dpr(int|float|null $ratio = null): static
     {
-        $ratio = max(1, $ratio);
-        $ratio = min(8, $ratio);
-
-        $this->buildParams['dpr'] = $ratio;
+        $this->setOrClearParam('dpr', $ratio === null ? null : $this->clamp($ratio, 1, 8));
 
         return $this;
     }

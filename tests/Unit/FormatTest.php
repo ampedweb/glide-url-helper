@@ -10,11 +10,6 @@ use League\Glide\Api\Encoder;
 
 class FormatTest extends TestCase
 {
-    public function testFormatParsesItsGlideValueIntoTheCase(): void
-    {
-        $this->assertSame(Format::JpegXl, Format::tryParse('jxl'));
-    }
-
     // Fails when a Glide upgrade adds or drops a format, so the enum is kept in step with it.
     public function testFormatListsExactlyTheFormatsGlideSupports(): void
     {

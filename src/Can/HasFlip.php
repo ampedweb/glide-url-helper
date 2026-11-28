@@ -8,24 +8,19 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidFlipException;
 use AmpedWeb\GlideUrl\Enums\Flip;
 
 /**
- * Trait Flip
- *
- * @see https://glide.thephpleague.com/1.0/api/flip/
- * @package AmpedWeb\GlideUrl\Can
+ * @link https://glide.thephpleague.com/4.0/api/flip/
  */
 trait HasFlip
 {
     /**
-     * Flip the image
+     * Flip the image horizontally, vertically or both.
      *
-     * If $flip is `null`, the flip parameter is removed
-     *
-     * @param Flip|string|null $flip A Flip case, or its value as a string, or null to remove the parameter:
+     * @param Flip|string|null $flip No argument removes the parameter. Otherwise a Flip case, or its value as a string:
      *                              - Flip::Both ('both'),
      *                              - Flip::Horizontal ('h'),
      *                              - Flip::Vertical ('v')
      *
-     * @throws InvalidFlipException
+     * @throws InvalidFlipException When a string matches no Flip case.
      */
     public function flip(Flip|string|null $flip = null): static
     {
@@ -34,7 +29,13 @@ trait HasFlip
             return $this;
         }
 
-        $parsedFlip = Flip::tryParse($flip) ?? throw new InvalidFlipException();
+        $parsedFlip = is_string($flip)
+            ? Flip::tryParse($flip) ?? throw new InvalidFlipException(sprintf(
+                '"%s" is not a Glide flip: expected one of "%s".',
+                $flip,
+                implode('", "', array_column(Flip::cases(), 'value')),
+            ))
+            : $flip;
 
         $this->buildParams['flip'] = $parsedFlip->value;
 

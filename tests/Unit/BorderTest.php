@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-
 use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 use AmpedWeb\GlideUrl\Enums\Border;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class BorderTest extends TestCase
 {
 
-
     public function testBorderIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->border(1, 'gray', Border::Overlay));
+        $this->assertSame($this->glideUrl, $this->glideUrl->border(1, 'gray', Border::Overlay));
     }
 
     public function testBorderThrowsInvalidBorderMethodExceptionWhenPassedAnInvalidMethodParameter(): void
     {
         $this->expectException(InvalidBorderMethodException::class);
+        $this->expectExceptionMessage('"foo"');
 
         $this->glideUrl->border(1, 'green', 'foo');
     }
@@ -28,15 +29,67 @@ class BorderTest extends TestCase
     public function testBorderSetsTheCorrectMethodValue(): void
     {
         $this->glideUrl->border(1, '000000', Border::Overlay);
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', 1, '000000', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
     }
 
-    public function testBorderParsesItsGlideValueIntoTheCase(): void
+    public function testBorderRejectsAHexAlphaDigitThatGlideCannotRead(): void
     {
-        $this->assertSame(Border::Expand, Border::tryParse('expand'));
+        $this->expectException(InvalidColourException::class);
+
+        $this->glideUrl->border(8, 'afff');
+    }
+
+    public function testBorderRejectsANegativeWidth(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+
+        $this->glideUrl->border(-5, 'red');
+    }
+
+    public function testBorderRejectsAWidthThatIsNotADimensionAndNamesIt(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('"x"');
+
+        $this->glideUrl->border('x', 'red');
+    }
+
+    public function testBorderWithNoArgumentRemovesAValueSetBefore(): void
+    {
+        $this->glideUrl->border(5, 'red')->border();
+
+        $this->assertArrayNotHasKey('border', $this->glideUrl->getParams());
+    }
+
+    public function testBorderWithAWidthAndNoColourThrows(): void
+    {
+        $this->expectException(InvalidColourException::class);
+        $this->expectExceptionMessage('A border of width "8" needs a colour.');
+
+        $this->glideUrl->border(8);
+    }
+
+    public function testBorderWithAColourAndNoWidthThrows(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('A border of colour "red" needs a width.');
+
+        $this->glideUrl->border(null, 'red');
+    }
+
+    public function testARejectedBorderWithNoWidthLeavesTheBuilderAsItWas(): void
+    {
+        $this->glideUrl->border(5, 'red');
+
+        try {
+            $this->glideUrl->border(colour: 'blue');
+            $this->fail("border(colour: 'blue') did not throw.");
+        } catch (InvalidDimensionException) {
+            $this->assertSame(['border' => '5,red,overlay'], $this->glideUrl->getParams());
+        }
     }
 
     public function testBorderStoresTheStringValueOfACase(): void
@@ -60,13 +113,13 @@ class BorderTest extends TestCase
     public function testBorderSetsTheCorrectWidthValue(): void
     {
         $this->glideUrl->border(5, '000000');
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', 5, '000000', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
 
         $this->glideUrl->border('8w', 'fff');
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', '8w', 'FFF', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
@@ -75,25 +128,19 @@ class BorderTest extends TestCase
     public function testBorderSetsTheCorrectColourValue(): void
     {
         $this->glideUrl->border(5, 'fff');
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', 5, 'FFF', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
 
-        $this->glideUrl->border(8, 'afff');
-        $this->assertEquals(
-            sprintf('%s,%s,%s', 8, 'AFFF', Border::Overlay->value),
-            $this->glideUrl->getParams()['border']
-        );
-
         $this->glideUrl->border(12, 'abcdef');
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', 12, 'ABCDEF', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );
 
         $this->glideUrl->border(20, '12abcdef');
-        $this->assertEquals(
+        $this->assertSame(
             sprintf('%s,%s,%s', 20, '12ABCDEF', Border::Overlay->value),
             $this->glideUrl->getParams()['border']
         );

@@ -4,57 +4,54 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-
 use AmpedWeb\GlideUrl\Enums\Rotate;
 use AmpedWeb\GlideUrl\Exceptions\InvalidOrientationException;
-use AmpedWeb\GlideUrl\FluentUrlBuilder;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
 class OrientationTest extends TestCase
 {
 
-    public function testOrientationRejectsInvalidInput(): void
+    public function testOrientationRejectsInvalidInputNamingIt(): void
     {
-        $invalidInput = 'foo';
-
         $this->expectException(InvalidOrientationException::class);
-        $this->glideUrl->orientation($invalidInput);
+        $this->expectExceptionMessage('"foo" is not a Glide orientation');
+
+        $this->glideUrl->orientation('foo');
     }
 
     public function testOrientationIsFluent(): void
     {
-        $glideUrl = $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_AUTO);
-        $this->assertEquals($this->glideUrl, $glideUrl);
+        $this->assertSame($this->glideUrl, $this->glideUrl->orientation(Rotate::Auto));
     }
 
     public function testOrientationSetsCorrectValueAuto(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_AUTO);
-        $this->assertEquals('auto', $this->glideUrl->getParams()['or']);
+        $this->glideUrl->orientation(Rotate::Auto);
+        $this->assertSame('auto', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue0(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_0);
-        $this->assertEquals('0', $this->glideUrl->getParams()['or']);
+        $this->glideUrl->orientation(Rotate::R0);
+        $this->assertSame('0', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue90(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_90);
-        $this->assertEquals('90', $this->glideUrl->getParams()['or']);
+        $this->glideUrl->orientation(Rotate::R90);
+        $this->assertSame('90', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue180(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_180);
-        $this->assertEquals('180', $this->glideUrl->getParams()['or']);
+        $this->glideUrl->orientation(Rotate::R180);
+        $this->assertSame('180', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue270(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_270);
-        $this->assertEquals('270', $this->glideUrl->getParams()['or']);
+        $this->glideUrl->orientation(Rotate::R270);
+        $this->assertSame('270', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationAcceptsDocumentedIntegersAndStoresThemAsStrings(): void
@@ -65,32 +62,31 @@ class OrientationTest extends TestCase
         }
     }
 
-    public function testRotateParsesItsGlideValueIntoTheCase(): void
+    public function testOrientationAcceptsDocumentedStrings(): void
     {
-        $this->assertSame(Rotate::R90, Rotate::tryParse('90'));
+        foreach (['auto', '0', '90', '180', '270'] as $orientation) {
+            $this->glideUrl->orientation($orientation);
+            $this->assertSame($orientation, $this->glideUrl->getParams()['or']);
+        }
     }
 
-    public function testOrientationStoresTheStringValueOfACase(): void
-    {
-        $this->glideUrl->orientation(Rotate::Auto);
-        $this->assertSame('auto', $this->glideUrl->getParams()['or']);
-    }
-
-    public function testOrientationStoresTheStringValueOfANumericCase(): void
-    {
-        $this->glideUrl->orientation(Rotate::R90);
-        $this->assertSame('90', $this->glideUrl->getParams()['or']);
-    }
-
-    public function testOrientationRejectsAnUnsupportedInteger(): void
+    public function testOrientationRejectsAnUnsupportedIntegerNamingIt(): void
     {
         $this->expectException(InvalidOrientationException::class);
+        $this->expectExceptionMessage('"45" is not a Glide orientation');
+
         $this->glideUrl->orientation(45);
+    }
+
+    public function testALaterOrientationReplacesAnEarlierOne(): void
+    {
+        $this->glideUrl->orientation(Rotate::R90)->orientation(Rotate::R180);
+        $this->assertSame('180', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationCanBeRemoved(): void
     {
-        $this->glideUrl->orientation(FluentUrlBuilder::$ORIENTATION_270)->orientation();
+        $this->glideUrl->orientation(Rotate::R270)->orientation();
         $this->assertArrayNotHasKey('or', $this->glideUrl->getParams());
     }
 }
