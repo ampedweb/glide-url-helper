@@ -285,7 +285,10 @@ class WatermarksTest extends TestCase
     public function testMarkPosThrowsExceptionIfInvalidParameterIsPassed(): void
     {
         $this->expectException(InvalidMarkPositionException::class);
-        $this->expectExceptionMessage('"foo" is not a Glide watermark position');
+        $this->expectExceptionMessage(
+            '"foo" is not a Glide watermark position: expected one of "top-left", "top", "top-right", "left", '
+            . '"right", "center", "bottom-left", "bottom", "bottom-right".',
+        );
 
         $this->glideUrl->markPos('foo');
     }

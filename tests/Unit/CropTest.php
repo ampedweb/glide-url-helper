@@ -56,7 +56,10 @@ class CropTest extends TestCase
         $invalidInput = 'foo';
 
         $this->expectException(InvalidCropPositionException::class);
-        $this->expectExceptionMessage('"foo"');
+        $this->expectExceptionMessage(
+            '"foo" is not a Glide crop position: expected one of "crop-top-left", "crop-top", "crop-top-right", '
+            . '"crop-left", "crop-center", "crop-right", "crop-bottom-left", "crop-bottom", "crop-bottom-right".',
+        );
 
         $this->glideUrl->cropToPosition(1, 2, $invalidInput);
     }

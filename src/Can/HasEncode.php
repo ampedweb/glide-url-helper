@@ -86,7 +86,10 @@ trait HasEncode
      */
     public function format(Format|string|null $format = null): static
     {
-        $parsedFormat = is_string($format) ? $this->parseFormat($format) : $format;
+        $parsedFormat = $format === null
+            ? null
+            : Format::tryParse($format)
+                ?? throw new InvalidFormatException(Format::invalidValueMessage($format, 'format'));
 
         $this->setOrClearParam('fm', $parsedFormat?->value);
 
@@ -107,14 +110,5 @@ trait HasEncode
     private function encodeAs(Format $format, ?int $quality): static
     {
         return $this->format($format)->quality($quality);
-    }
-
-    private function parseFormat(string $format): Format
-    {
-        return Format::tryFrom($format) ?? throw new InvalidFormatException(sprintf(
-            '"%s" is not a Glide format: expected one of %s.',
-            $format,
-            implode(', ', array_map(fn (Format $case): string => $case->value, Format::cases())),
-        ));
     }
 }

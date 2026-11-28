@@ -98,7 +98,9 @@ trait HasSize
     private function positiveSize(int $size): int
     {
         if ($size < 1) {
-            throw new InvalidSizeException(sprintf('%d is not a Glide size: expected a positive number of pixels.', $size));
+            throw new InvalidSizeException(
+                sprintf('%d is not a Glide size: expected a positive number of pixels.', $size),
+            );
         }
 
         return $size;

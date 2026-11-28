@@ -23,7 +23,9 @@ class BorderTest extends TestCase
     public function testBorderThrowsInvalidBorderMethodExceptionWhenPassedAnInvalidMethodParameter(): void
     {
         $this->expectException(InvalidBorderMethodException::class);
-        $this->expectExceptionMessage('"foo"');
+        $this->expectExceptionMessage(
+            '"foo" is not a Glide border method: expected one of "overlay", "shrink", "expand".',
+        );
 
         $this->glideUrl->border(1, 'green', 'foo');
     }

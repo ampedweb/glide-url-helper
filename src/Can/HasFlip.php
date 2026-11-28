@@ -24,20 +24,11 @@ trait HasFlip
      */
     public function flip(Flip|string|null $flip = null): static
     {
-        if ($flip === null) {
-            unset($this->buildParams['flip']);
-            return $this;
-        }
+        $parsedFlip = $flip === null
+            ? null
+            : Flip::tryParse($flip) ?? throw new InvalidFlipException(Flip::invalidValueMessage($flip, 'flip'));
 
-        $parsedFlip = is_string($flip)
-            ? Flip::tryParse($flip) ?? throw new InvalidFlipException(sprintf(
-                '"%s" is not a Glide flip: expected one of "%s".',
-                $flip,
-                implode('", "', array_column(Flip::cases(), 'value')),
-            ))
-            : $flip;
-
-        $this->buildParams['flip'] = $parsedFlip->value;
+        $this->setOrClearParam('flip', $parsedFlip?->value);
 
         return $this;
     }

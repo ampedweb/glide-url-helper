@@ -217,10 +217,7 @@ trait HasWatermarks
      */
     private function resolveMarkPos(Position|string $position): Position
     {
-        return Position::tryParse($position) ?? throw new InvalidMarkPositionException(sprintf(
-            '"%s" is not a Glide watermark position: expected a Position case or its value, such as "top-left".',
-            // Only a string can fail to parse, as every Position case parses to itself.
-            $position instanceof Position ? $position->value : $position,
-        ));
+        return Position::tryParse($position)
+            ?? throw new InvalidMarkPositionException(Position::invalidValueMessage($position, 'watermark position'));
     }
 }

@@ -65,20 +65,12 @@ trait HasEffects
      */
     public function filt(Filter|string|null $filter = null): static
     {
-        if ($filter === null) {
-            unset($this->buildParams['filt']);
-            return $this;
-        }
+        $parsedFilter = $filter === null
+            ? null
+            : Filter::tryParse($filter)
+                ?? throw new InvalidFilterException(Filter::invalidValueMessage($filter, 'filter'));
 
-        $parsedFilter = is_string($filter)
-            ? Filter::tryParse($filter) ?? throw new InvalidFilterException(sprintf(
-                '"%s" is not a Glide filter: expected one of "%s".',
-                $filter,
-                implode('", "', array_column(Filter::cases(), 'value')),
-            ))
-            : $filter;
-
-        $this->buildParams['filt'] = $parsedFilter->value;
+        $this->setOrClearParam('filt', $parsedFilter?->value);
 
         return $this;
     }

@@ -52,10 +52,8 @@ trait HasCrop
      */
     public function cropToPosition(int $width, int $height, Crop|string $position): static
     {
-        $crop = Crop::tryParse($position) ?? throw new InvalidCropPositionException(sprintf(
-            '"%s" is not a Glide crop position: expected a Crop case or its value, such as "crop-top-left".',
-            $position instanceof Crop ? $position->value : $position,
-        ));
+        $crop = Crop::tryParse($position)
+            ?? throw new InvalidCropPositionException(Crop::invalidValueMessage($position, 'crop position'));
 
         return $this->size($width, $height)->fit($crop);
     }
@@ -110,7 +108,10 @@ trait HasCrop
             throw new InvalidCropException(sprintf(
                 '"%s" is not a Glide bounding box: expected a width, a height, an x and a y, or none of them to '
                 . 'clear it.',
-                implode(',', array_map(static fn (?int $value): string => $value === null ? 'null' : (string) $value, $box)),
+                implode(',', array_map(
+                    static fn (?int $value): string => $value === null ? 'null' : (string) $value,
+                    $box,
+                )),
             ));
         }
 

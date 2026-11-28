@@ -81,7 +81,10 @@ class EncodeTest extends TestCase
     public function testFormatWithAnUnknownValueThrowsNamingIt(): void
     {
         $this->expectException(InvalidFormatException::class);
-        $this->expectExceptionMessage('"bmp"');
+        $this->expectExceptionMessage(
+            '"bmp" is not a Glide format: expected one of "avif", "gif", "heic", "jpg", "pjpg", "jxl", "png", '
+            . '"tiff", "webp".',
+        );
 
         $this->glideUrl->format('bmp');
     }

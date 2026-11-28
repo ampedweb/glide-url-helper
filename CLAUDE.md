@@ -52,7 +52,7 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   trait, mixed into `FluentUrlBuilder`.
 - `src/Concerns/WritesParams.php` is a private helper trait mixed into `FluentUrlBuilder`. Its
   `setOrClearParam()` writes a parameter, or removes it for `null`, and its `clamp()` holds a number to a range.
-  Setters write through it; `filt()`, `flip()` and `orientation()` still write `$buildParams` directly.
+  Every setter writes through it; no trait under `src/Can/` writes `$buildParams` directly.
 - `src/Values/` holds two final value types, `Colour` and `Dimension`. Each is built by a static `parse()` that
   throws `InvalidColourException` or `InvalidDimensionException`, and exposes what Glide receives as `->value`.
   `Colour` accepts Glide's colour names (`Colour::NAMES`) and its four hex formats, whose leading alpha digits are
@@ -62,7 +62,8 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   names, listing the allowed values for enumerated options. Each uses the `src/Concerns/ParsesValue.php` trait,
   whose `tryParse()` accepts a case or its string value. Setters take `<Enum>|string`, convert the input with
   `tryParse()`, store the case's `->value` in `$buildParams`, and throw a specific exception from
-  `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case. `fit()` and `markFit()` take
+  `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case, with the message the enum's
+  `invalidValueMessage()` builds. `fit()` and `markFit()` take
   `Fit|Crop|string` and resolve it with `Fit::tryResolve()`, because Glide's `fit` also takes a crop position.
 
 ## Conventions
