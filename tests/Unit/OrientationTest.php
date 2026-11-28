@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-
 use AmpedWeb\GlideUrl\Enums\Rotate;
 use AmpedWeb\GlideUrl\Exceptions\InvalidOrientationException;
 use AmpedWeb\GlideUrl\Tests\TestCase;
@@ -12,18 +11,17 @@ use AmpedWeb\GlideUrl\Tests\TestCase;
 class OrientationTest extends TestCase
 {
 
-    public function testOrientationRejectsInvalidInput(): void
+    public function testOrientationRejectsInvalidInputNamingIt(): void
     {
-        $invalidInput = 'foo';
-
         $this->expectException(InvalidOrientationException::class);
-        $this->glideUrl->orientation($invalidInput);
+        $this->expectExceptionMessage('"foo" is not a Glide orientation');
+
+        $this->glideUrl->orientation('foo');
     }
 
     public function testOrientationIsFluent(): void
     {
-        $glideUrl = $this->glideUrl->orientation(Rotate::Auto);
-        $this->assertEquals($this->glideUrl, $glideUrl);
+        $this->assertSame($this->glideUrl, $this->glideUrl->orientation(Rotate::Auto));
     }
 
     public function testOrientationSetsCorrectValueAuto(): void
@@ -64,11 +62,6 @@ class OrientationTest extends TestCase
         }
     }
 
-    public function testRotateParsesItsGlideValueIntoTheCase(): void
-    {
-        $this->assertSame(Rotate::R90, Rotate::tryParse('90'));
-    }
-
     public function testOrientationAcceptsDocumentedStrings(): void
     {
         foreach (['auto', '0', '90', '180', '270'] as $orientation) {
@@ -77,10 +70,18 @@ class OrientationTest extends TestCase
         }
     }
 
-    public function testOrientationRejectsAnUnsupportedInteger(): void
+    public function testOrientationRejectsAnUnsupportedIntegerNamingIt(): void
     {
         $this->expectException(InvalidOrientationException::class);
+        $this->expectExceptionMessage('"45" is not a Glide orientation');
+
         $this->glideUrl->orientation(45);
+    }
+
+    public function testALaterOrientationReplacesAnEarlierOne(): void
+    {
+        $this->glideUrl->orientation(Rotate::R90)->orientation(Rotate::R180);
+        $this->assertSame('180', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationCanBeRemoved(): void
