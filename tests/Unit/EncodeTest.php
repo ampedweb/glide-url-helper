@@ -4,178 +4,112 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
+use AmpedWeb\GlideUrl\Enums\Format;
+use AmpedWeb\GlideUrl\Exceptions\InvalidFormatException;
+use AmpedWeb\GlideUrl\FluentUrlBuilder;
 use AmpedWeb\GlideUrl\Tests\TestCase;
+use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class EncodeTest extends TestCase
 {
-
-//@todo Refactor Encode tests
-
-    public function testGifSetsCorrectValue(): void
+    /**
+     * @param Closure(FluentUrlBuilder, int): FluentUrlBuilder $encode
+     */
+    #[DataProvider('formatMethods')]
+    public function testFormatMethodSetsItsGlideFormatAndQuality(Closure $encode, string $expectedFormat): void
     {
-        $this->glideUrl->gif(50);
-        $this->assertEquals('gif', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $encode($this->glideUrl, 50);
+
+        $this->assertSame(['fm' => $expectedFormat, 'q' => 50], $this->glideUrl->getParams());
     }
 
-    public function testJpgSetsCorrectValue(): void
+    /**
+     * @return array<string, array{Closure(FluentUrlBuilder, int): FluentUrlBuilder, string}>
+     */
+    public static function formatMethods(): array
     {
-        $this->glideUrl->jpeg(50);
-        $this->assertEquals('jpg', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        return [
+            'avif' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->avif($quality), 'avif'],
+            'gif' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->gif($quality), 'gif'],
+            'heic' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->heic($quality), 'heic'],
+            'jpeg' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->jpeg($quality), 'jpg'],
+            'pjpeg' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->pjpeg($quality), 'pjpg'],
+            'jxl' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->jxl($quality), 'jxl'],
+            'png' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->png($quality), 'png'],
+            'tiff' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->tiff($quality), 'tiff'],
+            'webp' => [fn (FluentUrlBuilder $builder, int $quality): FluentUrlBuilder => $builder->webp($quality), 'webp'],
+        ];
     }
 
-
-    public function testPjpgSetsCorrectValue(): void
+    public function testFormatWithACaseStoresItsGlideValue(): void
     {
-        $this->glideUrl->pjpeg(50);
-        $this->assertEquals('pjpg', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $this->glideUrl->format(Format::Webp);
+
+        $this->assertSame('webp', $this->glideUrl->getParams()['fm']);
     }
 
-    public function testPngSetsCorrectValue(): void
+    public function testFormatWithAGlideValueStoresIt(): void
     {
-        $this->glideUrl->png(50);
-        $this->assertEquals('png', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $this->glideUrl->format('webp');
+
+        $this->assertSame('webp', $this->glideUrl->getParams()['fm']);
     }
 
-
-    public function testWebPSetsCorrectValue(): void
+    public function testFormatWithAnUnknownValueThrowsNamingIt(): void
     {
-        $this->glideUrl->webp(50);
-        $this->assertEquals('webp', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $this->expectException(InvalidFormatException::class);
+        $this->expectExceptionMessage('"bmp"');
+
+        $this->glideUrl->format('bmp');
     }
 
-    public function testAvifSetsCorrectValue(): void
+    public function testFormatWithNoArgumentRemovesAFormatSetBefore(): void
     {
-        $this->glideUrl->avif(50);
-        $this->assertEquals('avif', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $this->glideUrl->format(Format::Webp)->format();
+
+        $this->assertArrayNotHasKey('fm', $this->glideUrl->getParams());
     }
 
-    public function testJxlSetsCorrectValue(): void
+    public function testQualityInsideTheRangeIsStoredAsGiven(): void
     {
-        $this->glideUrl->jxl(50);
-        $this->assertEquals('jxl', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
+        $this->glideUrl->quality(60);
+
+        $this->assertSame(['q' => 60], $this->glideUrl->getParams());
     }
 
-    public function testTiffSetsCorrectValue(): void
+    public function testQualityWithNoArgumentRemovesAQualitySetBefore(): void
     {
-        $this->glideUrl->tiff(50);
-        $this->assertEquals('tiff', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
-    }
+        $this->glideUrl->quality(60)->quality();
 
-    public function testHeicSetsCorrectValue(): void
-    {
-        $this->glideUrl->heic(50);
-        $this->assertEquals('heic', $this->glideUrl->getParams()['fm']);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
-    }
-
-    public function testQualityIsClearedWhenNotExplicitlyPassed(): void
-    {
-        $this->glideUrl->jpeg(50);
-        $this->assertEquals(50, $this->glideUrl->getParams()['q']);
-
-        $this->glideUrl->jpeg();
         $this->assertArrayNotHasKey('q', $this->glideUrl->getParams());
     }
 
-//    public function testGif(): void
-//    {
-//        $response = $this->get(glide_url('cat.png')->build()->gif()->url());
-//
-//        $response->assertHeader('content-type', 'image/gif');
-//        $response->assertOk();
-//
-//        /*
-//         * GIF Files start with "GIF89a"
-//         */
-//        $identifyingBytes = substr($response->streamedContent(), 0, 6);
-//
-//        $this->assertEquals('GIF89a', $identifyingBytes);
-//    }
-//
-//    public function testJpeg(): void
-//    {
-//        $response = $this->get(glide_url('cat.png')->build()->jpeg()->url());
-//
-//        $response->assertHeader('content-type', 'image/jpeg');
-//        $response->assertOk();
-//
-//        /*
-//         * JPEG Files start with 0xFF 0xD8 0xFF
-//         */
-//        $identifyingBytes = substr($response->streamedContent(), 0, 3);
-//        $jpegIdentifier = chr(0xFF).chr(0xD8).chr(0xFF);
-//
-//        $this->assertEquals($jpegIdentifier, $identifyingBytes);
-//    }
-//
-//    public function testPjpeg(): void
-//    {
-//        $response = $this->get(glide_url('cat.png')->build()->pjpeg()->url());
-//
-//        $response->assertHeader('content-type', 'image/jpeg');
-//        $response->assertOk();
-//
-//        /*
-//         * JPEG Files start with 0xFF 0xD8 0xFF
-//         */
-//        $identifyingBytes = substr($response->streamedContent(), 0, 3);
-//        $jpegIdentifier = chr(0xFF).chr(0xD8).chr(0xFF);
-//
-//        $this->assertEquals($jpegIdentifier, $identifyingBytes);
-//    }
-//
-//    public function testPng(): void
-//    {
-//        $response = $this->get(glide_url('cat.png')->build()->png()->url());
-//
-//        $response->assertHeader('content-type', 'image/png');
-//        $response->assertOk();
-//
-//        /*
-//         * PNG Files start with 0x89 0x50 0x4E 0x47 0x0D 0x0A 0x1A 0x0A
-//         */
-//        $identifyingBytes = substr($response->streamedContent(), 0, 8);
-//        $pngIdentifier = chr(0x89).chr(0x50).chr(0x4E).chr(0x47).chr(0x0D).chr(0x0A).chr(0x1A).chr(0x0A);
-//
-//        $this->assertEquals($pngIdentifier, $identifyingBytes);
-//    }
-//
-//    public function testWebp(): void
-//    {
-//        $response = $this->get(glide_url('cat.png')->build()->webp()->url());
-//
-//        $response->assertHeader('content-type', 'image/webp');
-//        $response->assertOk();
-//
-//        /*
-//         * WebP Files have "RIFF" in bytes 0-3, "WEBP" in bytes 8-11 and "VP8" in bytes 12-14
-//         */
-//
-//        $content = $response->streamedContent();
-//
-//        $firstIdentifyingBytes = substr($content, 0, 4);
-//        $secondIdentifyingBytes = substr($content, 8, 4);
-//        $thirdIdentifyingBytes = substr($content, 12, 3);
-//
-//        $this->assertEquals('RIFF', $firstIdentifyingBytes);
-//        $this->assertEquals('WEBP', $secondIdentifyingBytes);
-//        $this->assertEquals('VP8', $thirdIdentifyingBytes);
-//    }
-//
-//    public function testQuality(): void
-//    {
-//        $desiredQuality = 45;
-//
-//        $glideBuilder = glide_url('cat.png')->build()->jpeg($desiredQuality);
-//
-//        $this->assertEquals($desiredQuality, $glideBuilder->getParams()['q']);
-//    }
+    public function testAFormatCallWithNoQualityClearsAQualitySetBefore(): void
+    {
+        $this->glideUrl->quality(60)->webp();
+
+        $this->assertArrayNotHasKey('q', $this->glideUrl->getParams());
+    }
+
+    public function testQualityAboveOneHundredIsClampedToOneHundred(): void
+    {
+        $this->glideUrl->quality(500);
+
+        $this->assertSame(100, $this->glideUrl->getParams()['q']);
+    }
+
+    public function testQualityBelowZeroIsClampedToZero(): void
+    {
+        $this->glideUrl->quality(-5);
+
+        $this->assertSame(0, $this->glideUrl->getParams()['q']);
+    }
+
+    public function testQualityOfZeroIsStoredAndNotTreatedAsNoQuality(): void
+    {
+        $this->glideUrl->quality(0);
+
+        $this->assertSame(['q' => 0], $this->glideUrl->getParams());
+    }
 }
