@@ -101,7 +101,11 @@ class BorderTest extends TestCase
     {
         $image = new GlideServer()->render($this->glideUrl->border(49, 'red', Border::Shrink)->url());
 
+        // An expand border enlarges the canvas, and an overlay border leaves the corner pixel unpainted, so the
+        // size and these two pixels together show that the image was shrunk inside a 49 pixel border.
         $this->assertSame([200, 100], [imagesx($image), imagesy($image)]);
+        $this->assertSame(0xFF0000, imagecolorat($image, 0, 0));
+        $this->assertNotSame(0xFF0000, imagecolorat($image, 49, 49));
     }
 
     public function testGlideFailsOnAShrinkBorderOfHalfTheShorterSide(): void
