@@ -25,6 +25,28 @@ class EncodeTest extends TestCase
     }
 
     /**
+     * @param Closure(FluentUrlBuilder, int): FluentUrlBuilder $encode
+     */
+    #[DataProvider('formatMethods')]
+    public function testAFormatMethodClampsAQualityAboveOneHundred(Closure $encode, string $expectedFormat): void
+    {
+        $encode($this->glideUrl, 500);
+
+        $this->assertSame(['fm' => $expectedFormat, 'q' => 100], $this->glideUrl->getParams());
+    }
+
+    /**
+     * @param Closure(FluentUrlBuilder, int): FluentUrlBuilder $encode
+     */
+    #[DataProvider('formatMethods')]
+    public function testAFormatMethodClampsAQualityBelowZero(Closure $encode, string $expectedFormat): void
+    {
+        $encode($this->glideUrl, -5);
+
+        $this->assertSame(['fm' => $expectedFormat, 'q' => 0], $this->glideUrl->getParams());
+    }
+
+    /**
      * @return array<string, array{Closure(FluentUrlBuilder, int): FluentUrlBuilder, string}>
      */
     public static function formatMethods(): array

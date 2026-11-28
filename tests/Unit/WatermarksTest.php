@@ -363,6 +363,21 @@ class WatermarksTest extends TestCase
         $this->assertWatermarkSpans($this->render(), 130, 40);
     }
 
+    public function testACentredWatermarkIsMovedDownByMarkY(): void
+    {
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markY(20);
+
+        $this->assertWatermarkSpans($this->render(), 80, 60);
+    }
+
+    public function testMarkPadOverridesMarkXAndMarkY(): void
+    {
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre);
+        $this->glideUrl->markX(50)->markY(20)->markPad(10);
+
+        $this->assertWatermarkSpans($this->render(), 90, 50);
+    }
+
     private function render(): GdImage
     {
         return new GlideServer()->render($this->glideUrl->url());

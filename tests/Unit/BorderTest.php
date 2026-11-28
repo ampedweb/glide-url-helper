@@ -8,7 +8,9 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 use AmpedWeb\GlideUrl\Enums\Border;
+use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
 use AmpedWeb\GlideUrl\Tests\TestCase;
+use Intervention\Image\Exceptions\InvalidArgumentException;
 
 class BorderTest extends TestCase
 {
@@ -90,6 +92,24 @@ class BorderTest extends TestCase
         } catch (InvalidDimensionException) {
             $this->assertSame(['border' => '5,red,overlay'], $this->glideUrl->getParams());
         }
+    }
+
+    // The harness source is 200x100, so half its shorter side is 50.
+    public function testGlideRendersAShrinkBorderNarrowerThanHalfTheShorterSide(): void
+    {
+        $image = new GlideServer()->render($this->glideUrl->border(49, 'red', Border::Shrink)->url());
+
+        $this->assertSame([200, 100], [imagesx($image), imagesy($image)]);
+    }
+
+    public function testGlideFailsOnAShrinkBorderOfHalfTheShorterSide(): void
+    {
+        $url = $this->glideUrl->border(50, 'red', Border::Shrink)->url();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid target size 100x0');
+
+        new GlideServer()->render($url);
     }
 
     public function testBorderStoresTheStringValueOfACase(): void
