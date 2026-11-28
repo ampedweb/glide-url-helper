@@ -31,8 +31,8 @@ The checks are PHPUnit and PHPStan. PHPStan runs at level 10, the maximum, from 
 and no `ignoreErrors`. No linter or CI configuration exists in the repository.
 `phpunit.xml` sets `failOnDeprecation`, `failOnNotice`, `failOnWarning` and `failOnPhpunitDeprecation`, so a
 deprecation, notice or warning raised by the code, the tests or a dependency on the tested path, or a deprecation
-raised by PHPUnit itself (a stale config attribute or CLI option), makes the run exit non-zero. The test still
-completes; the run ends "OK, but there were issues!" and names the test.
+raised by PHPUnit itself (a stale config attribute or command-line option), makes the run exit non-zero. The test
+still completes; the run ends "OK, but there were issues!" and lists where each issue was raised.
 
 ## Architecture
 
