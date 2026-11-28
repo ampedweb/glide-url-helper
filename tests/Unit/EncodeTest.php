@@ -64,6 +64,13 @@ class EncodeTest extends TestCase
         $this->glideUrl->format('bmp');
     }
 
+    public function testFormatLeavesAQualitySetBeforeInPlace(): void
+    {
+        $this->glideUrl->quality(60)->format(Format::Webp);
+
+        $this->assertSame(['q' => 60, 'fm' => 'webp'], $this->glideUrl->getParams());
+    }
+
     public function testFormatWithNoArgumentRemovesAFormatSetBefore(): void
     {
         $this->glideUrl->format(Format::Webp)->format();
