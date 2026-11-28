@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Each enum has a `tryParse()` method, which returns the case for a case or its string value,
   or `null` when the string matches no case.
+- Each enum has an `invalidValueMessage()` method, which words the rejection of a value: it
+  names the value, what it was meant to be and every value of the enum. The setters that take
+  a single enum use it, so each reports a rejected value the same way.
 - `jxl()`, `tiff()` and `heic()` encode the image to JPEG XL, TIFF and HEIC (`fm=jxl`,
   `fm=tiff`, `fm=heic`). Glide's GD driver cannot encode these formats, so a Glide server needs
   the Imagick or vips driver for them, and Glide 4.2 or later for JPEG XL.
@@ -61,24 +64,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a class of your own that uses one of them raises `Error: Call to undefined method`. To
   upgrade, wrap `FluentUrlBuilder` in that class and call the builder.
 - Calling a setter with no argument removes its parameter, for every setter that writes one
-  parameter, so Glide falls back to its own behaviour. To keep sending a value, pass it. These
-  setters used to write a value instead:
+  parameter. The Glide server then uses the value its `defaults` option or a preset in the URL
+  sets for that parameter, and Glide's own behaviour when neither sets one. A value in the URL
+  overrides both, so where a server default or a preset sets a parameter, the value these
+  setters used to write overrode it and no longer does: `preset('soft')->blur()` used to send
+  `blur=0` and now leaves the preset's blur in force. To keep sending a value, pass it
+  (`blur(0)`). These setters used to write a value instead:
   - `markPos()` wrote `center`. Glide's default is `bottom-right`, so a watermark whose
     position was set with `markPos()` and no argument now renders in the bottom-right corner
     instead of the centre. To keep it centred, call `markPos(Position::Centre)`.
   - `bri()`, `con()`, `sharp()` and `blur()` wrote 0, and `gam()` wrote 1.0, as did their
-    aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent,
-    Glide skips the adjustment. On Glide's GD driver, `bri(0)`, `sharp(0)`, `blur(0)` and
-    `gam(1.0)` render pixel for pixel the same as no parameter, but `con(0)` does not: a
-    contrast of 0 changes some pixels by rounding. So `con()` with no argument now leaves the
-    image untouched, where it used to apply that rounding.
+    aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent
+    and no server default or preset setting it, Glide skips the adjustment. On Glide's GD
+    driver, `bri(0)`, `sharp(0)`, `blur(0)` and `gam(1.0)` render pixel for pixel the same as
+    no parameter, but `con(0)` does not: a contrast of 0 changes some pixels by rounding. So
+    `con()` with no argument now leaves the image untouched, where it used to apply that
+    rounding.
   - `pixel()` and `pixelate()` wrote 0, which makes a Glide 4.2 server throw.
   - `dpr()` wrote 1, `markFit()` wrote `contain` and `markAlpha()` wrote 100. These are
-    Glide's own defaults, so the image does not change.
+    Glide's own defaults, so the image changes only where a server default or a preset sets
+    one of them.
 - `width()`, `height()`, `size()`, `crop()`, `cropToPosition()`, `cropToFocalPoint()` and
   `cropToBoundingBox()` throw `InvalidSizeException` for a width or height of zero or less,
   which Glide ignored. The builder is left as it was. To upgrade, pass a positive size, or call
   `width()`, `height()` or `size()` with no argument to remove the size.
+- `cropToBoundingBox()` throws `InvalidCropException` for an `x` or `y` below zero. Glide
+  applied no crop at all for such a box and served the whole image. Zero is still accepted. To
+  upgrade, pass offsets of zero or more.
 - `border()` and the watermark setters `markWidth()`, `markHeight()`, `markX()`, `markY()` and
   `markPad()` throw `InvalidDimensionException` for a negative dimension, which used to be sent
   as its magnitude (`-5` as `5`). Zero is still accepted. To upgrade, pass the value without
@@ -96,8 +108,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   100. A value outside that range used to be sent as given, and Glide then encoded at its
   default of 85; it now encodes at 100 or 0. To keep Glide's default, pass no quality.
 - `preset()` keeps its own presets in `p` when the parameter array also has a `p`, which used
-  to replace them. `preset([])` writes no `p`, where it used to write an empty one. To
-  upgrade, pass every preset in the first argument.
+  to replace them. To upgrade, pass every preset in the first argument.
+- `preset()` skips an empty preset name. `preset('')`, `preset([])` and `preset([''])` write no
+  `p`, where they used to write an empty one, and `preset(['a', ''])` writes `p=a`, where it
+  used to write `p=a,`. Glide ignored the empty name, so the image does not change and no
+  upgrade step is needed.
 - The constant interfaces `Border`, `Crop`, `Filter`, `Fit`, `Flip`, `Position` and `Rotate`
   are now string-backed enums in the `AmpedWeb\GlideUrl\Enums` namespace, with PascalCase case
   names. `fit()`, `markFit()`, `markPos()`, `cropToPosition()`, `border()`, `filt()`,

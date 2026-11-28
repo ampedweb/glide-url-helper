@@ -105,21 +105,18 @@ final class FluentUrlBuilder implements Stringable
      */
     private function parsePresets(string|array $presets): array
     {
-        if ($presets === []) {
-            return [];
-        }
+        // Glide matches each name against its presets and skips one it does not know, the empty name included.
+        $names = array_filter((array) $presets, static fn (string $name): bool => $name !== '');
 
-        if (is_array($presets)) {
-            return ['p' => implode(',', $presets)];
-        }
-
-        return ['p' => $presets];
+        return $names === [] ? [] : ['p' => implode(',', $names)];
     }
 
     /**
      * Replace every parameter set before with one or more Glide presets and the given parameters
      *
-     * The presets are written to `p`, which wins over a `p` in $params. An empty list writes no `p`.
+     * The presets are written to `p`, which wins over a `p` in $params. An empty name is skipped, so an empty
+     * string, an empty list or a list of empty strings writes no `p` of its own, and a `p` in $params then stays.
+     * A string is one name and is sent as given, commas included.
      *
      * @param string|array<int, string> $presets
      * @param array<string, mixed>      $params

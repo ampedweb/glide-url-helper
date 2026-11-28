@@ -54,11 +54,8 @@ trait HasBorder
             return $this;
         }
 
-        $borderMethod = Border::tryParse($method) ?? throw new InvalidBorderMethodException(sprintf(
-            '"%s" is not a Glide border method: expected "overlay", "shrink" or "expand".',
-            // Only a string can fail to parse, as every Border case parses to itself.
-            $method instanceof Border ? $method->value : $method,
-        ));
+        $borderMethod = Border::tryParse($method)
+            ?? throw new InvalidBorderMethodException(Border::invalidValueMessage($method, 'border method'));
 
         $borderColour = $colour ?? throw new InvalidColourException(sprintf(
             'A border of width "%s" needs a colour.',

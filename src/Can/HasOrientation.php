@@ -28,23 +28,15 @@ trait HasOrientation
      */
     public function orientation(Rotate|int|string|null $orientation = null): static
     {
-        if ($orientation === null) {
-            unset($this->buildParams['or']);
-            return $this;
-        }
-
         // Rotate is backed by strings, so documented integers such as 90 are parsed in string form.
         $rotation = is_int($orientation) ? (string) $orientation : $orientation;
 
-        $parsedRotation = is_string($rotation)
-            ? Rotate::tryParse($rotation) ?? throw new InvalidOrientationException(sprintf(
-                '"%s" is not a Glide orientation: expected one of "%s".',
-                $rotation,
-                implode('", "', array_column(Rotate::cases(), 'value')),
-            ))
-            : $rotation;
+        $parsedRotation = $rotation === null
+            ? null
+            : Rotate::tryParse($rotation)
+                ?? throw new InvalidOrientationException(Rotate::invalidValueMessage($rotation, 'orientation'));
 
-        $this->buildParams['or'] = $parsedRotation->value;
+        $this->setOrClearParam('or', $parsedRotation?->value);
 
         return $this;
     }

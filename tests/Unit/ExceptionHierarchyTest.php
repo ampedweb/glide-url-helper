@@ -23,6 +23,9 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidSizeException;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 
 // Callers catch these by parent, so a re-parented exception escapes a catch block that used to stop it.
 class ExceptionHierarchyTest extends TestCase
@@ -75,16 +78,22 @@ class ExceptionHierarchyTest extends TestCase
         $this->assertTrue(is_a($exception, GlideUrlException::class, true));
     }
 
-    // Fails when an exception is added under src/Exceptions/ without being pinned above.
+    // Fails when an exception is added under src/Exceptions/, at any depth, without being pinned above.
     public function testEveryExceptionClassIsPinned(): void
     {
-        $files = glob(dirname(__DIR__, 2) . '/src/Exceptions/*.php');
-        $this->assertIsArray($files);
+        $directory = dirname(__DIR__, 2) . '/src/Exceptions/';
 
-        $declared = array_map(
-            fn (string $file): string => self::EXCEPTIONS_NAMESPACE . basename($file, '.php'),
-            $files,
-        );
+        $declared = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory)) as $file) {
+            if (!$file instanceof SplFileInfo || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            // A file in a subdirectory declares a class in the matching sub-namespace.
+            $relativePath = substr($file->getPathname(), strlen($directory), -strlen('.php'));
+            $declared[] = self::EXCEPTIONS_NAMESPACE . str_replace('/', '\\', $relativePath);
+        }
+
         $pinned = array_keys(self::PARENTS);
 
         sort($declared);

@@ -11,7 +11,8 @@ namespace AmpedWeb\GlideUrl\Concerns;
 trait WritesParams
 {
     /**
-     * A null value removes the parameter, so Glide falls back to its own default.
+     * A null value removes the parameter, so the Glide server uses a value from its defaults or a preset where one
+     * is set, and Glide's own default otherwise.
      */
     private function setOrClearParam(string $key, string|int|float|null $value): void
     {

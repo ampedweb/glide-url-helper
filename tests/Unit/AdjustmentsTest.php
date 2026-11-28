@@ -190,6 +190,19 @@ class AdjustmentsTest extends TestCase
         $this->assertSame(0, $this->pixelsChangedBy($applyNeutralValue));
     }
 
+    // The source pixel at (100, 50) is 0x808080. A value in the URL overrides the server's default, so removing
+    // the parameter is not the same as sending its neutral value on a server that sets a default.
+    public function testRemovingAParameterLetsAServerDefaultApply(): void
+    {
+        $server = new GlideServer(['bri' => 50]);
+
+        $overridden = $server->render($this->glideUrl->bri(0)->url());
+        $this->assertSame(0x808080, imagecolorat($overridden, 100, 50));
+
+        $defaulted = $server->render($this->glideUrl->bri()->url());
+        $this->assertNotSame(0x808080, imagecolorat($defaulted, 100, 50));
+    }
+
     public function testAContrastOfZeroRendersDifferentlyFromNoContrast(): void
     {
         $changed = $this->pixelsChangedBy(static fn (FluentUrlBuilder $builder): FluentUrlBuilder => $builder->con(0));

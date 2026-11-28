@@ -22,4 +22,20 @@ class ParsesValueTest extends TestCase
     {
         $this->assertNull(MockParsedEnum::tryParse('third'));
     }
+
+    public function testInvalidValueMessageNamesTheValueTheNounAndEveryAcceptedValue(): void
+    {
+        $this->assertSame(
+            '"third" is not a Glide ordinal: expected one of "first", "second".',
+            MockParsedEnum::invalidValueMessage('third', 'ordinal'),
+        );
+    }
+
+    public function testInvalidValueMessageDescribesACaseByItsValue(): void
+    {
+        $this->assertSame(
+            '"second" is not a Glide ordinal: expected one of "first", "second".',
+            MockParsedEnum::invalidValueMessage(MockParsedEnum::Second, 'ordinal'),
+        );
+    }
 }
