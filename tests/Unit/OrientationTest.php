@@ -29,31 +29,31 @@ class OrientationTest extends TestCase
     public function testOrientationSetsCorrectValueAuto(): void
     {
         $this->glideUrl->orientation(Rotate::Auto);
-        $this->assertEquals('auto', $this->glideUrl->getParams()['or']);
+        $this->assertSame('auto', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue0(): void
     {
         $this->glideUrl->orientation(Rotate::R0);
-        $this->assertEquals('0', $this->glideUrl->getParams()['or']);
+        $this->assertSame('0', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue90(): void
     {
         $this->glideUrl->orientation(Rotate::R90);
-        $this->assertEquals('90', $this->glideUrl->getParams()['or']);
+        $this->assertSame('90', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue180(): void
     {
         $this->glideUrl->orientation(Rotate::R180);
-        $this->assertEquals('180', $this->glideUrl->getParams()['or']);
+        $this->assertSame('180', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationSetsCorrectValue270(): void
     {
         $this->glideUrl->orientation(Rotate::R270);
-        $this->assertEquals('270', $this->glideUrl->getParams()['or']);
+        $this->assertSame('270', $this->glideUrl->getParams()['or']);
     }
 
     public function testOrientationAcceptsDocumentedIntegersAndStoresThemAsStrings(): void
