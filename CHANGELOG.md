@@ -82,6 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cropToBoundingBox()` throws `InvalidCropException` for an `x` or `y` below zero. Glide
   applied no crop at all for such a box and served the whole image. Zero is still accepted. To
   upgrade, pass offsets of zero or more.
+- `mark('')` removes `mark`, as `mark()` with no argument does, where it used to send an empty
+  `mark`. Glide adds no watermark for an empty `mark`, so the image does not change and no
+  upgrade step is needed.
 - `border()` and the watermark setters `markWidth()`, `markHeight()`, `markX()`, `markY()` and
   `markPad()` throw `InvalidDimensionException` for a negative dimension, which used to be sent
   as its magnitude (`-5` as `5`). Zero is still accepted. To upgrade, pass the value without
