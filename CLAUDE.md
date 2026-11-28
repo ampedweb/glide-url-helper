@@ -6,17 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `ampedweb/glide-url-helper` is a framework-agnostic PHP library that builds signed image URLs for
 [league/glide](https://glide.thephpleague.com/) through a fluent interface. It only produces URLs; it never
-manipulates images. The Laravel integration lives in a separate package (laravel-glide-in-a-box), whose docs are
-the closest thing to usage docs: https://ampedweb.github.io/laravel-glide-in-a-box/glide-url-helper/adjustments
+manipulates images. `README.md` holds runnable usage examples. The Laravel integration lives in a separate package
+(laravel-glide-in-a-box), whose docs describe version 2.x of this library:
+https://ampedweb.github.io/laravel-glide-in-a-box/glide-url-helper/adjustments
 
-Requirements come from `composer.json` (PHP `^8.5`, `league/glide ^4.2`). The requirements section in `README.md`
-matches it and adds what a Glide server needs.
+Requirements come from `composer.json` (PHP `^8.4`, `league/glide ^4.2`, and `ext-gd` for development only, for the
+render harness). The requirements section in `README.md` matches it and adds what a Glide server needs.
 
 ## Commands
 
 PHP is managed by mise and pinned in `mise.toml` at the repo root (`php = '8.5'`). Run the commands below with mise
 active, or prefix them with `mise exec --`; the system PHP can be older, and `vendor/composer/platform_check.php`
-refuses anything below 8.5.
+refuses anything older than PHP 8.4. The suite must pass on PHP 8.4 as well as on the pinned 8.5, as the workflow
+below checks.
 
 ```bash
 mise install                                         # once, installs the pinned PHP
@@ -28,7 +30,8 @@ vendor/bin/phpstan analyse                           # static analysis (src and 
 ```
 
 The checks are PHPUnit and PHPStan. PHPStan runs at level 10, the maximum, from `phpstan.neon`, with no baseline
-and no `ignoreErrors`. No linter or CI configuration exists in the repository.
+and no `ignoreErrors`. No linter is configured. `.github/workflows/tests.yml` runs both checks on PHP 8.4 and 8.5
+with the GD extension, on pushes to `dev` and `main` and on pull requests into them.
 `phpunit.xml` sets `failOnDeprecation`, `failOnNotice`, `failOnWarning` and `failOnPhpunitDeprecation`, so a
 deprecation, notice or warning raised by the code, the tests or a dependency on the tested path, or a deprecation
 raised by PHPUnit itself (a stale config attribute or command-line option), makes the run exit non-zero. The test
@@ -39,33 +42,50 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
 - `src/FluentUrlBuilder.php` is the single public entry point. It wraps a Glide `UrlBuilder`, holds the image
   path and a `$buildParams` array of Glide query parameters, and turns them into a URL in `url()` /
   `__toString()`. `build()` resets the parameters, `preset()` replaces them with a Glide preset (`p`), `custom()`
-  builds from an arbitrary array, and `clone()` copies the builder.
+  builds from an arbitrary array, and `clone()` copies the builder. The class is `final` and its properties and
+  helper methods are private, so integrations compose it rather than extend it.
 - Optional `setPathClosure()` / `setUrlClosure()` hooks transform the path before signing and the URL after it.
   Framework integrations use these.
 - All manipulation methods live in traits under `src/Can/`, one per Glide API area (size, crop, border,
   watermarks, encode and so on). Each trait validates its input, writes a Glide parameter key (`w`, `fit`, `fm`,
   `border`, for example) into `$buildParams`, and returns `$this`. A new Glide option means a new or extended
   trait, mixed into `FluentUrlBuilder`.
-- `HasColourParser` and `HasDimensionParser` are internal helper traits, pulled in by other traits (`HasBorder`,
-  `HasBackground`, `HasWatermarks`) rather than by `FluentUrlBuilder` directly. They validate Glide colour formats
-  and relative dimensions (`50w`).
+- `src/Concerns/WritesParams.php` is a private helper trait mixed into `FluentUrlBuilder`. Its
+  `setOrClearParam()` writes a parameter, or removes it for `null`, and its `clamp()` holds a number to a range.
+  Setters write through it; `filt()`, `flip()` and `orientation()` still write `$buildParams` directly.
+- `src/Values/` holds two final value types, `Colour` and `Dimension`. Each is built by a static `parse()` that
+  throws `InvalidColourException` or `InvalidDimensionException`, and exposes what Glide receives as `->value`.
+  `Colour` accepts Glide's colour names (`Colour::NAMES`) and its four hex formats, whose leading alpha digits are
+  decimal. `Dimension` accepts a non-negative integer or a relative value (`50w`). `HasBackground`, `HasBorder`
+  and `HasWatermarks` use them.
 - `src/Enums/` holds string-backed enums (`Fit`, `Crop`, `Border`, `Position` and others), with PascalCase case
   names, listing the allowed values for enumerated options. Each uses the `src/Concerns/ParsesValue.php` trait,
   whose `tryParse()` accepts a case or its string value. Setters take `<Enum>|string`, convert the input with
   `tryParse()`, store the case's `->value` in `$buildParams`, and throw a specific exception from
-  `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case.
+  `src/Exceptions/` (all extend `GlideUrlException`) when a string matches no case. `fit()` and `markFit()` take
+  `Fit|Crop|string` and resolve it with `Fit::tryResolve()`, because Glide's `fit` also takes a crop position.
 
 ## Conventions
 
-- Calling a setter with no argument clears its parameter (`width()`, `filt()`, `flip()`, `mark()` and others).
-  This is documented behaviour in `CHANGELOG.md`; keep new setters consistent with it.
+- Calling a setter with no argument clears its parameter, for every setter that writes one parameter (`width()`,
+  `filt()`, `flip()`, `mark()`, `markPos()`, `bri()` and others). Only `crop()`, `cropToPosition()` and
+  `cropToFocalPoint()` keep required arguments; what they write is cleared through `size()` and `fit()`. This is
+  documented behaviour in `CHANGELOG.md`; keep new setters consistent with it.
+- A setter validates its input before it writes anything, so a call that throws leaves the builder unchanged.
+  Every exception carries a message naming the rejected value.
 - Tests extend `tests/TestCase.php`, which builds a real signed `FluentUrlBuilder` for path `foo.png`, and assert
-  against `getParams()`. Protected parser methods are tested through `tests/Unit/MockColourParser.php` and
-  `MockDimensionParser.php`, which alias and re-expose the trait methods.
+  against `getParams()`. Its constants `SIGNATURE_KEY`, `BASE_URL` and `IMAGE_PATH` are shared with the render
+  harness.
+- `tests/Support/GlideServer.php` is the render harness: it checks a builder URL's signature and serves it through
+  a real Glide server on the GD driver, from a generated 200x100 source and a 40x20 watermark kept under
+  `.phpunit.cache/glide-harness/`. Use it to prove that Glide renders what a setter writes; it needs `ext-gd`.
+- `tests/Unit/EnumValuesTest.php` pins every enum case to its literal Glide value, and
+  `tests/Unit/ExceptionHierarchyTest.php` pins every exception to its parent. Each fails until a new enum, enum
+  case or exception is added to it.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
 - Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
-- Declare native types for every parameter, return value, property and constant; fluent trait methods return
-  `static`, while `FluentUrlBuilder`'s own fluent methods return `FluentUrlBuilder`.
+- Declare native types for every parameter, return value, property and constant; every fluent method returns
+  `static`, in the traits and in `FluentUrlBuilder` alike.
   Use PHPDoc types only where PHP has no native syntax: array value types (`array<string, mixed>`) and closure
   signatures (`Closure(string): (string|Stringable)`). A docblock tag that only repeats a native type is removed;
   a tag that carries a description keeps it, with a type that matches the native one.
