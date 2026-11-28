@@ -223,6 +223,24 @@ class WatermarksTest extends TestCase
         $this->glideUrl->markFit($fit);
     }
 
+    public function testMarkWithAnEmptyStringIsSentAsAnEmptyMark(): void
+    {
+        $this->glideUrl->mark('');
+
+        $this->assertSame(['mark' => ''], $this->glideUrl->getParams());
+    }
+
+    public function testAnEmptyMarkSwitchesOffAWatermarkTheServerSetsByDefault(): void
+    {
+        $server = new GlideServer(['mark' => GlideServer::WATERMARK_PATH]);
+
+        $this->assertWatermarkSpans($server->render($this->glideUrl->url()), 160, 80);
+
+        $switchedOff = $server->render($this->glideUrl->mark('')->url());
+        $this->assertNotRedAt($switchedOff, 160, 80);
+        $this->assertNotRedAt($switchedOff, 199, 99);
+    }
+
     public function testARejectedMarkPosLeavesTheBuilderAsItWas(): void
     {
         $this->glideUrl->markPos(Position::Top);

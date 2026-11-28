@@ -35,8 +35,11 @@ final class GlideServer
     /**
      * Writes the source and the watermark under .phpunit.cache/glide-harness/, creating the directories when
      * missing. Both are rewritten on every construction so a change to how they are drawn is always served.
+     *
+     * @param array<string, string|int> $defaults Parameters the server applies to every image, as an application
+     *                                            sets them in Glide's `defaults` option. A URL value overrides one.
      */
-    public function __construct()
+    public function __construct(array $defaults = [])
     {
         $directory = dirname(__DIR__, 2) . '/.phpunit.cache/glide-harness';
         $sourceDirectory = $directory . '/source';
@@ -51,6 +54,7 @@ final class GlideServer
             'cache' => $directory . '/cache',
             'watermarks' => $watermarkDirectory,
             'base_url' => TestCase::BASE_URL,
+            'defaults' => $defaults,
         ]);
     }
 

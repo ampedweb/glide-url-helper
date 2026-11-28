@@ -22,7 +22,8 @@ trait HasWatermarks
      *
      * Must be a path to an image in the watermarks file system, as configured in your server.
      *
-     * If $filename is null, the watermark parameter is removed
+     * If $filename is null, the watermark parameter is removed. An empty string is sent as an empty `mark`, which
+     * switches off a watermark the server sets by default or through a preset.
      */
     public function mark(?string $filename = null): static
     {
