@@ -117,6 +117,10 @@ class ColourTest extends TestCase
             'nine digits' => ['fffffffff'],
             'ten digits' => ['ffffffffff'],
             'non-hex digit' => ['ffg'],
+            'six characters, not hex' => ['xyzabc'],
+            'four characters, not hex after the alpha digit' => ['5xyz'],
+            'eight characters, not hex after the alpha digits' => ['50xyzabc'],
+            'eight digits with alpha, and one more' => ['0123CDEF1'],
         ];
     }
 
@@ -138,6 +142,12 @@ class ColourTest extends TestCase
             $this->assertNotNull($glideColour->getHexFromColorName($name), $name);
             $this->assertSame($name, Colour::parse($name)->value);
         }
+    }
+
+    // The test above proves each listed name is one Glide knows; this one fails when a name is dropped from the list.
+    public function testTheColourNameListHoldsEveryNameGlideKnew(): void
+    {
+        $this->assertCount(141, array_unique(Colour::NAMES));
     }
 
     public function testParsesAColourNameInLowerCase(): void
