@@ -102,8 +102,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   100. A value outside that range used to be sent as given, and Glide then encoded at its
   default of 85; it now encodes at 100 or 0. To keep Glide's default, pass no quality.
 - `preset()` keeps its own presets in `p` when the parameter array also has a `p`, which used
-  to replace them. `preset([])` writes no `p`, where it used to write an empty one. To
-  upgrade, pass every preset in the first argument.
+  to replace them. To upgrade, pass every preset in the first argument.
+- `preset()` skips an empty preset name. `preset('')`, `preset([])` and `preset([''])` write no
+  `p`, where they used to write an empty one, and `preset(['a', ''])` writes `p=a`, where it
+  used to write `p=a,`. Glide ignored the empty name, so the image does not change and no
+  upgrade step is needed.
 - The constant interfaces `Border`, `Crop`, `Filter`, `Fit`, `Flip`, `Position` and `Rotate`
   are now string-backed enums in the `AmpedWeb\GlideUrl\Enums` namespace, with PascalCase case
   names. `fit()`, `markFit()`, `markPos()`, `cropToPosition()`, `border()`, `filt()`,

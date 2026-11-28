@@ -57,6 +57,48 @@ class FluentUrlTest extends TestCase
         $this->assertArrayNotHasKey('p', $this->glideUrl->getParams());
     }
 
+    public function testPresetWithAnEmptyNameWritesNoPreset(): void
+    {
+        $this->glideUrl->preset('');
+
+        $this->assertSame([], $this->glideUrl->getParams());
+    }
+
+    public function testPresetWithOnlyAnEmptyNameInTheListWritesNoPreset(): void
+    {
+        $this->glideUrl->preset(['']);
+
+        $this->assertSame([], $this->glideUrl->getParams());
+    }
+
+    public function testPresetDropsAnEmptyNameFromTheList(): void
+    {
+        $this->glideUrl->preset(['a', '', 'b', '']);
+
+        $this->assertSame(['p' => 'a,b'], $this->glideUrl->getParams());
+    }
+
+    public function testPresetWithAnEmptyNameStillWritesTheParameters(): void
+    {
+        $this->glideUrl->preset('', ['w' => 5]);
+
+        $this->assertSame(['w' => 5], $this->glideUrl->getParams());
+    }
+
+    public function testPresetKeepsAPresetNamedZero(): void
+    {
+        $this->glideUrl->preset(['0', 'a']);
+
+        $this->assertSame(['p' => '0,a'], $this->glideUrl->getParams());
+    }
+
+    public function testPresetKeepsANameOfSpacesAndAStringHoldingCommas(): void
+    {
+        $this->glideUrl->preset([' ', 'a,']);
+
+        $this->assertSame(['p' => ' ,a,'], $this->glideUrl->getParams());
+    }
+
     public function testPresetReplacesParametersSetBefore(): void
     {
         $this->glideUrl->width(10)->preset('small', ['h' => 5]);
