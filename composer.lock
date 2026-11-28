@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c754e73a611bc0e18b31efb258c6cd52",
+    "content-hash": "08c78b1f16179fe0f4c0e857cf3a7059",
     "packages": [
         {
             "name": "intervention/gif",
@@ -2396,8 +2396,10 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.5"
+        "php": "^8.4"
     },
-    "platform-dev": {},
+    "platform-dev": {
+        "ext-gd": "*"
+    },
     "plugin-api-version": "2.9.0"
 }

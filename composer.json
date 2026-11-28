@@ -21,9 +21,10 @@
   ],
   "require": {
     "league/glide": "^4.2",
-    "php": "^8.5"
+    "php": "^8.4"
   },
   "require-dev": {
+    "ext-gd": "*",
     "phpunit/phpunit": "^13.4",
     "phpstan/phpstan": "^2"
   }
