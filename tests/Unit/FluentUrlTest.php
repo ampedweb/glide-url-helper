@@ -92,6 +92,20 @@ class FluentUrlTest extends TestCase
         $this->assertSame(['p' => '0,a'], $this->glideUrl->getParams());
     }
 
+    public function testPresetSendsAStringAsOneNameCommasIncluded(): void
+    {
+        $this->glideUrl->preset('a,');
+
+        $this->assertSame(['p' => 'a,'], $this->glideUrl->getParams());
+    }
+
+    public function testPresetWithNoNameLeavesAPresetGivenInTheParameters(): void
+    {
+        $this->glideUrl->preset('', ['p' => 'b']);
+
+        $this->assertSame(['p' => 'b'], $this->glideUrl->getParams());
+    }
+
     public function testPresetKeepsANameOfSpacesAndAStringHoldingCommas(): void
     {
         $this->glideUrl->preset([' ', 'a,']);

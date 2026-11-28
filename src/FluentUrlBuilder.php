@@ -115,8 +115,8 @@ final class FluentUrlBuilder implements Stringable
      * Replace every parameter set before with one or more Glide presets and the given parameters
      *
      * The presets are written to `p`, which wins over a `p` in $params. An empty name is skipped, so an empty
-     * string, an empty list or a list of empty strings writes no `p`. A string is one name and is sent as given,
-     * commas included.
+     * string, an empty list or a list of empty strings writes no `p` of its own, and a `p` in $params then stays.
+     * A string is one name and is sent as given, commas included.
      *
      * @param string|array<int, string> $presets
      * @param array<string, mixed>      $params
