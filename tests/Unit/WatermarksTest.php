@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
-use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
+use AmpedWeb\GlideUrl\Enums\Crop;
 use AmpedWeb\GlideUrl\Enums\Fit;
 use AmpedWeb\GlideUrl\Enums\Position;
+use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidMarkFitException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidMarkPositionException;
+use AmpedWeb\GlideUrl\FluentUrlBuilder;
+use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
 use AmpedWeb\GlideUrl\Tests\TestCase;
+use Closure;
+use GdImage;
+use League\Glide\Manipulators\Watermark;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class WatermarksTest extends TestCase
 {
-
+    private const int RED = 0xFF0000;
 
     public function testMarkIsFluent(): void
     {
@@ -62,93 +70,196 @@ class WatermarksTest extends TestCase
     public function testMarkSetsCorrectValue(): void
     {
         $this->glideUrl->mark('foo.png');
-        $this->assertEquals('foo.png', $this->glideUrl->getParams()['mark']);
+        $this->assertSame('foo.png', $this->glideUrl->getParams()['mark']);
+    }
+
+    public function testASecondMarkReplacesTheFirst(): void
+    {
+        $this->glideUrl->mark('first.png')->mark('second.png');
+        $this->assertSame('second.png', $this->glideUrl->getParams()['mark']);
     }
 
     public function testMarkWidthSetsCorrectValue(): void
     {
         $this->glideUrl->markWidth(10);
-        $this->assertEquals(10, $this->glideUrl->getParams()['markw']);
+        $this->assertSame(10, $this->glideUrl->getParams()['markw']);
 
         $this->glideUrl->markWidth('5w');
-        $this->assertEquals('5w', $this->glideUrl->getParams()['markw']);
+        $this->assertSame('5w', $this->glideUrl->getParams()['markw']);
     }
 
     public function testMarkHeightSetsCorrectValue(): void
     {
         $this->glideUrl->markHeight(29);
-        $this->assertEquals('29', $this->glideUrl->getParams()['markh']);
+        $this->assertSame(29, $this->glideUrl->getParams()['markh']);
 
         $this->glideUrl->markHeight('70h');
-        $this->assertEquals('70h', $this->glideUrl->getParams()['markh']);
-    }
-
-    public function testMarkFitSetsCorrectValue(): void
-    {
-        foreach (['contain', 'max','fill-max', 'fill', 'stretch', 'crop'] as $fit) {
-            $this->glideUrl->markFit($fit);
-            $this->assertEquals($fit, $this->glideUrl->getParams()['markfit']);
-        }
-    }
-
-    public function testMarkFitStoresTheStringValueOfACase(): void
-    {
-        $this->glideUrl->markFit(Fit::Stretch);
-        $this->assertSame('stretch', $this->glideUrl->getParams()['markfit']);
-    }
-
-    public function testMarkFitDefaultsToContain(): void
-    {
-        $this->glideUrl->markFit();
-        $this->assertSame('contain', $this->glideUrl->getParams()['markfit']);
-    }
-
-    public function testMarkFitThrowsExceptionIfInvalidParameterIsPassed(): void
-    {
-        $this->expectException(InvalidMarkFitException::class);
-
-        $this->glideUrl->markFit('foo');
+        $this->assertSame('70h', $this->glideUrl->getParams()['markh']);
     }
 
     public function testMarkXSetsCorrectValue(): void
     {
         $this->glideUrl->markX(5);
-        $this->assertEquals(5, $this->glideUrl->getParams()['markx']);
+        $this->assertSame(5, $this->glideUrl->getParams()['markx']);
     }
 
     public function testMarkYSetsCorrectValue(): void
     {
         $this->glideUrl->markY(9);
-        $this->assertEquals(9, $this->glideUrl->getParams()['marky']);
+        $this->assertSame(9, $this->glideUrl->getParams()['marky']);
     }
 
     public function testMarkPadSetsCorrectValue(): void
     {
         $this->glideUrl->markPad(5);
-        $this->assertEquals(5, $this->glideUrl->getParams()['markpad']);
+        $this->assertSame(5, $this->glideUrl->getParams()['markpad']);
+    }
+
+    /**
+     * @return iterable<string, array{Closure(FluentUrlBuilder, int|string): FluentUrlBuilder, string}>
+     */
+    public static function dimensionSetters(): iterable
+    {
+        yield 'markWidth' => [static fn (FluentUrlBuilder $url, int|string $d) => $url->markWidth($d), 'markw'];
+        yield 'markHeight' => [static fn (FluentUrlBuilder $url, int|string $d) => $url->markHeight($d), 'markh'];
+        yield 'markX' => [static fn (FluentUrlBuilder $url, int|string $d) => $url->markX($d), 'markx'];
+        yield 'markY' => [static fn (FluentUrlBuilder $url, int|string $d) => $url->markY($d), 'marky'];
+        yield 'markPad' => [static fn (FluentUrlBuilder $url, int|string $d) => $url->markPad($d), 'markpad'];
+    }
+
+    /**
+     * @param Closure(FluentUrlBuilder, int|string): FluentUrlBuilder $setter
+     */
+    #[DataProvider('dimensionSetters')]
+    public function testADimensionSetterRejectsANegativeDimension(Closure $setter, string $key): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('"-5" is not a Glide dimension');
+
+        $setter($this->glideUrl, -5);
+    }
+
+    /**
+     * @param Closure(FluentUrlBuilder, int|string): FluentUrlBuilder $setter
+     */
+    #[DataProvider('dimensionSetters')]
+    public function testADimensionSetterDropsTheLeadingZerosOfARelativeDimension(Closure $setter, string $key): void
+    {
+        $setter($this->glideUrl, '007w');
+        $this->assertSame('7w', $this->glideUrl->getParams()[$key]);
+    }
+
+    public function testMarkWidthRejectsAWord(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('"nope" is not a Glide dimension');
+
+        $this->glideUrl->markWidth('nope');
+    }
+
+    public function testMarkYRejectsAWord(): void
+    {
+        $this->expectException(InvalidDimensionException::class);
+        $this->expectExceptionMessage('"nope" is not a Glide dimension');
+
+        $this->glideUrl->markY('nope');
+    }
+
+    public function testARejectedDimensionLeavesTheBuilderAsItWas(): void
+    {
+        $this->glideUrl->markWidth(10);
+
+        try {
+            $this->glideUrl->markWidth(-5);
+            $this->fail('markWidth(-5) did not throw.');
+        } catch (InvalidDimensionException) {
+            $this->assertSame(['markw' => 10], $this->glideUrl->getParams());
+        }
+    }
+
+    /**
+     * Every fit Glide's watermark manipulator accepts: the four plain fits and the nine crop positions, each as a
+     * case and as its string value.
+     *
+     * @return iterable<string, array{Fit|Crop|string, string}>
+     */
+    public static function fitsGlideAllowsForAWatermark(): iterable
+    {
+        foreach ([Fit::Contain, Fit::Max, Fit::Stretch, Fit::Crop, ...Crop::cases()] as $case) {
+            yield $case->name . ' case' => [$case, $case->value];
+            yield $case->value . ' string' => [$case->value, $case->value];
+        }
+    }
+
+    #[DataProvider('fitsGlideAllowsForAWatermark')]
+    public function testMarkFitStoresAFitGlideAllowsForAWatermark(Fit|Crop|string $fit, string $expected): void
+    {
+        $this->glideUrl->markFit($fit);
+
+        $this->assertSame($expected, $this->glideUrl->getParams()['markfit']);
+        $this->assertSame($expected, (new Watermark())->setParams($this->glideUrl->getParams())->getFit());
+    }
+
+    /**
+     * Glide's watermark manipulator drops these fits without an error, so the library rejects them.
+     *
+     * @return iterable<string, array{Fit|string, string}>
+     */
+    public static function fitsGlideIgnoresForAWatermark(): iterable
+    {
+        foreach ([Fit::Fill, Fit::FillMax, Fit::Cover] as $case) {
+            yield $case->name . ' case' => [$case, $case->value];
+            yield $case->value . ' string' => [$case->value, $case->value];
+        }
+        yield 'unknown string' => ['foo', 'foo'];
+    }
+
+    #[DataProvider('fitsGlideIgnoresForAWatermark')]
+    public function testMarkFitRejectsAFitGlideIgnoresForAWatermark(Fit|string $fit, string $named): void
+    {
+        $this->expectException(InvalidMarkFitException::class);
+        $this->expectExceptionMessage(sprintf('"%s" is not a Glide watermark fit', $named));
+
+        $this->glideUrl->markFit($fit);
+    }
+
+    public function testARejectedMarkPosLeavesTheBuilderAsItWas(): void
+    {
+        $this->glideUrl->markPos(Position::Top);
+
+        try {
+            $this->glideUrl->markPos('nowhere');
+            $this->fail("markPos('nowhere') did not throw.");
+        } catch (InvalidMarkPositionException) {
+            $this->assertSame(['markpos' => 'top'], $this->glideUrl->getParams());
+        }
+    }
+
+    public function testALaterMarkFitReplacesAnEarlierOne(): void
+    {
+        $this->glideUrl->markFit(Fit::Max)->markFit(Crop::TopLeft);
+
+        $this->assertSame(['markfit' => 'crop-top-left'], $this->glideUrl->getParams());
+    }
+
+    public function testARejectedMarkFitLeavesTheBuilderAsItWas(): void
+    {
+        $this->glideUrl->markFit(Fit::Max);
+
+        try {
+            $this->glideUrl->markFit(Fit::Fill);
+            $this->fail('markFit(Fit::Fill) did not throw.');
+        } catch (InvalidMarkFitException) {
+            $this->assertSame(['markfit' => 'max'], $this->glideUrl->getParams());
+        }
     }
 
     public function testMarkPosSetsCorrectValue(): void
     {
-        foreach ([
-                     'top-left',
-                     'top',
-                     'top-right',
-                     'left',
-                     'center',
-                     'right',
-                     'bottom-left',
-                     'bottom',
-                     'bottom-right'
-                 ] as $position) {
-            $this->glideUrl->markPos($position);
-            $this->assertEquals($position, $this->glideUrl->getParams()['markpos']);
+        foreach (Position::cases() as $position) {
+            $this->glideUrl->markPos($position->value);
+            $this->assertSame($position->value, $this->glideUrl->getParams()['markpos']);
         }
-    }
-
-    public function testPositionParsesItsGlideValueIntoTheCase(): void
-    {
-        $this->assertSame(Position::Centre, Position::tryParse('center'));
     }
 
     public function testMarkPosStoresTheStringValueOfACase(): void
@@ -157,15 +268,10 @@ class WatermarksTest extends TestCase
         $this->assertSame('top-left', $this->glideUrl->getParams()['markpos']);
     }
 
-    public function testMarkPosDefaultsToCentre(): void
-    {
-        $this->glideUrl->markPos();
-        $this->assertSame('center', $this->glideUrl->getParams()['markpos']);
-    }
-
     public function testMarkPosThrowsExceptionIfInvalidParameterIsPassed(): void
     {
         $this->expectException(InvalidMarkPositionException::class);
+        $this->expectExceptionMessage('"foo" is not a Glide watermark position');
 
         $this->glideUrl->markPos('foo');
     }
@@ -173,16 +279,16 @@ class WatermarksTest extends TestCase
     public function testMarkAlphaSetsCorrectValue(): void
     {
         $this->glideUrl->markAlpha(45);
-        $this->assertEquals(45, $this->glideUrl->getParams()['markalpha']);
+        $this->assertSame(45, $this->glideUrl->getParams()['markalpha']);
     }
 
     public function testMarkAlphaClampsValue(): void
     {
         $this->glideUrl->markAlpha(-54);
-        $this->assertEquals(0, $this->glideUrl->getParams()['markalpha']);
+        $this->assertSame(0, $this->glideUrl->getParams()['markalpha']);
 
         $this->glideUrl->markAlpha(999);
-        $this->assertEquals(100, $this->glideUrl->getParams()['markalpha']);
+        $this->assertSame(100, $this->glideUrl->getParams()['markalpha']);
     }
 
     public function testMarkCanBeCleared(): void
@@ -191,33 +297,85 @@ class WatermarksTest extends TestCase
         $this->assertArrayNotHasKey('mark', $this->glideUrl->getParams());
     }
 
-    public function testMarkWidthCanBeCleared(): void
+    /**
+     * @param Closure(FluentUrlBuilder, int|string): FluentUrlBuilder $setter
+     */
+    #[DataProvider('dimensionSetters')]
+    public function testADimensionSetterCanBeCleared(Closure $setter, string $key): void
     {
-        $this->glideUrl->markWidth(32)->markWidth();
-        $this->assertArrayNotHasKey('markw', $this->glideUrl->getParams());
+        $setter($this->glideUrl, 32);
+        $this->assertArrayHasKey($key, $this->glideUrl->getParams());
+
+        $this->glideUrl->markWidth()->markHeight()->markX()->markY()->markPad();
+        $this->assertArrayNotHasKey($key, $this->glideUrl->getParams());
     }
 
-    public function testMarkHeightCanBeCleared(): void
+    public function testMarkFitCanBeCleared(): void
     {
-        $this->glideUrl->markHeight(54)->markHeight();
-        $this->assertArrayNotHasKey('markh', $this->glideUrl->getParams());
+        $this->glideUrl->markFit(Fit::Max)->markFit();
+        $this->assertArrayNotHasKey('markfit', $this->glideUrl->getParams());
     }
 
-    public function testMarkXCanBeCleared(): void
+    public function testMarkPosCanBeCleared(): void
     {
-        $this->glideUrl->markX(43)->markX();
-        $this->assertArrayNotHasKey('markx', $this->glideUrl->getParams());
+        $this->glideUrl->markPos(Position::Centre)->markPos();
+        $this->assertArrayNotHasKey('markpos', $this->glideUrl->getParams());
     }
 
-    public function testMarkYCanBeCleared(): void
+    public function testMarkAlphaCanBeCleared(): void
     {
-        $this->glideUrl->markY(89)->markY();
-        $this->assertArrayNotHasKey('marky', $this->glideUrl->getParams());
+        $this->glideUrl->markAlpha(50)->markAlpha();
+        $this->assertArrayNotHasKey('markalpha', $this->glideUrl->getParams());
     }
 
-    public function testMarkPadCanBeCleared(): void
+    public function testAClearedMarkPosRendersTheWatermarkBottomRight(): void
     {
-        $this->glideUrl->markPad('5w')->markPad();
-        $this->assertArrayNotHasKey('markpad', $this->glideUrl->getParams());
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markPos();
+
+        $this->assertWatermarkSpans($this->render(), 160, 80);
+    }
+
+    public function testACentredWatermarkRendersInTheCentre(): void
+    {
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre);
+
+        $this->assertWatermarkSpans($this->render(), 80, 40);
+    }
+
+    public function testACentredWatermarkIsMovedByMarkX(): void
+    {
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markX(50);
+
+        $this->assertWatermarkSpans($this->render(), 130, 40);
+    }
+
+    private function render(): GdImage
+    {
+        return new GlideServer()->render($this->glideUrl->url());
+    }
+
+    /**
+     * The watermark is a 40x20 block of a red the source never contains, so its top-left corner places it.
+     */
+    private function assertWatermarkSpans(GdImage $image, int $left, int $top): void
+    {
+        $this->assertSame(self::RED, imagecolorat($image, $left, $top));
+        $this->assertSame(self::RED, imagecolorat($image, $left + 39, $top + 19));
+        $this->assertNotRedAt($image, $left - 1, $top);
+        $this->assertNotRedAt($image, $left, $top - 1);
+        $this->assertNotRedAt($image, $left + 40, $top + 19);
+        $this->assertNotRedAt($image, $left + 39, $top + 20);
+    }
+
+    /**
+     * A point past the image edge has no colour to compare, and GD warns when asked for one.
+     */
+    private function assertNotRedAt(GdImage $image, int $x, int $y): void
+    {
+        if ($x >= imagesx($image) || $y >= imagesy($image)) {
+            return;
+        }
+
+        $this->assertNotSame(self::RED, imagecolorat($image, $x, $y));
     }
 }
