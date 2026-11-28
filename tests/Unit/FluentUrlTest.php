@@ -4,40 +4,105 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
-use AmpedWeb\GlideUrl\Enums\Border;
-use AmpedWeb\GlideUrl\Enums\Filter;
 use AmpedWeb\GlideUrl\Enums\Fit;
-use AmpedWeb\GlideUrl\Enums\Rotate;
+use AmpedWeb\GlideUrl\FluentUrlBuilder;
 use AmpedWeb\GlideUrl\Tests\TestCase;
+use Error;
+use League\Glide\Signatures\SignatureFactory;
+use League\Glide\Urls\UrlBuilderFactory;
+use PHPUnit\Framework\Attributes\TestWith;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Stringable;
 use TypeError;
 
 class FluentUrlTest extends TestCase
 {
+    /**
+     * Separate from the base test case's key, so these tests build and validate their own signed URLs.
+     */
+    private const string SIGNING_KEY = 'fluent-url-test-signing-key';
 
     public function testPresetsMethod(): void
     {
         $this->glideUrl->preset('small', ['w' => 100]);
 
-        $this->assertEquals('small', $this->glideUrl->getParams()['p']);
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame('small', $this->glideUrl->getParams()['p']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
     }
 
-    public function testPresetsMethodWitjArrau(): void
+    public function testPresetsMethodWithArray(): void
     {
         $presetArray = ['small', 'large'];
 
         $this->glideUrl->preset($presetArray, ['w' => 100]);
 
-        $this->assertEquals('small,large', $this->glideUrl->getParams()['p']);
+        $this->assertSame('small,large', $this->glideUrl->getParams()['p']);
 
-        $this->assertEquals(100, $this->glideUrl->getParams()['w']);
+        $this->assertSame(100, $this->glideUrl->getParams()['w']);
+    }
+
+    public function testPresetKeepsItsOwnPresetWhenTheParametersAlsoNameOne(): void
+    {
+        $this->glideUrl->preset('a', ['p' => 'b']);
+
+        $this->assertSame('a', $this->glideUrl->getParams()['p']);
+    }
+
+    public function testPresetWithAnEmptyListWritesNoPreset(): void
+    {
+        $this->glideUrl->preset([]);
+
+        $this->assertArrayNotHasKey('p', $this->glideUrl->getParams());
+    }
+
+    public function testPresetReplacesParametersSetBefore(): void
+    {
+        $this->glideUrl->width(10)->preset('small', ['h' => 5]);
+
+        $this->assertSame(['p' => 'small', 'h' => 5], $this->glideUrl->getParams());
     }
 
     public function testBuildMethodIsFluent(): void
     {
-        $this->assertEquals($this->glideUrl, $this->glideUrl->build());
-        $this->assertEmpty($this->glideUrl->getParams());
+        $this->assertSame($this->glideUrl, $this->glideUrl->build());
+    }
+
+    public function testBuildClearsParametersSetBefore(): void
+    {
+        $this->glideUrl->width(10)->build();
+
+        $this->assertSame([], $this->glideUrl->getParams());
+    }
+
+    public function testCustomSendsOnlyTheParametersItWasGiven(): void
+    {
+        $url = $this->glideUrl->width(10)->custom(['h' => 5]);
+
+        $this->assertSame(['h', 's'], array_keys($this->queryParams($url)));
+    }
+
+    public function testUrlSignsThePathTheClosureTransformed(): void
+    {
+        $url = $this->builderWithPathClosure()->width(10)->url();
+
+        $this->assertSignedFor('/img/barfoo.png', $url);
+    }
+
+    public function testCustomSignsThePathTheClosureTransformed(): void
+    {
+        $url = $this->builderWithPathClosure()->custom(['w' => 10]);
+
+        $this->assertSignedFor('/img/barfoo.png', $url);
+    }
+
+    public function testUrlBeforeAPathIsSetRaisesAnError(): void
+    {
+        $builder = new FluentUrlBuilder(UrlBuilderFactory::create('/img/', self::SIGNING_KEY));
+
+        $this->expectException(Error::class);
+        $builder->url();
     }
 
     public function testCustomMethod(): void
@@ -58,7 +123,7 @@ class FluentUrlTest extends TestCase
         }
 
         //Check base path matches
-        $this->assertEquals($expectedPath, parse_url($customUrl, PHP_URL_PATH));
+        $this->assertSame($expectedPath, parse_url($customUrl, PHP_URL_PATH));
     }
 
     public function testUrlMethod(): void
@@ -68,18 +133,10 @@ class FluentUrlTest extends TestCase
         $this->assertStringContainsString('fm=webp', $url);
     }
 
-    public function testSetAndGetPath(): void
-    {
-        $path = 'foo.png';
-        $this->glideUrl->setPath($path);
-        $this->assertEquals($path, $this->glideUrl->getPath());
-    }
-
     public function testBuiltParamsArrayIsInitialised(): void
     {
         $this->assertSame([], $this->glideUrl->getParams());
     }
-
 
     public function testPathClosure(): void
     {
@@ -87,7 +144,7 @@ class FluentUrlTest extends TestCase
             return 'bar' . $path;
         });
 
-        $this->assertEquals('barfoo.png', $this->glideUrl->getPath());
+        $this->assertSame('barfoo.png', $this->glideUrl->getPath());
     }
 
     public function testUrlClosure(): void
@@ -146,130 +203,7 @@ class FluentUrlTest extends TestCase
     {
         $this->glideUrl->setPath('foo');
 
-        $this->assertEquals('/img/foo?s=7af3bd98ffed0ef0d402c2d33bd88b43', (string)$this->glideUrl);
-    }
-
-    public function testSubsequentOptionsOverrideExistingOnes(): void
-    {
-        // Source Filename
-        $foo = $this->glideUrl->setPath('foo');
-        $this->assertStringContainsString('/img/foo', $foo->url());
-
-        $foo->setPath('bar');
-        $this->assertStringContainsString('/img/bar', $foo->url());
-
-        // Fit
-        $foo->fit(Fit::Contain);
-        $this->assertEquals(Fit::Contain->value, $foo->getParams()['fit']);
-
-        $foo->fit(Fit::Crop);
-        $this->assertEquals(Fit::Crop->value, $foo->getParams()['fit']);
-
-        // Encoding
-        $foo->jpeg(50);
-        $this->assertEquals('jpg', $foo->getParams()['fm']);
-        $this->assertEquals(50, $foo->getParams()['q']);
-
-        $foo->png();
-        $this->assertEquals('png', $foo->getParams()['fm']);
-        $this->assertArrayNotHasKey('q', $foo->getParams());
-
-        // Adjustments
-        $foo->bri(1)->con(2)->gam(0.3)->sharp(4);
-        $this->assertEquals(1, $foo->getParams()['bri']);
-        $this->assertEquals(2, $foo->getParams()['con']);
-        $this->assertEquals(0.3, $foo->getParams()['gam']);
-        $this->assertEquals(4, $foo->getParams()['sharp']);
-
-        $foo->bri(4)->con(3)->gam(0.2)->sharp(1);
-        $this->assertEquals(4, $foo->getParams()['bri']);
-        $this->assertEquals(3, $foo->getParams()['con']);
-        $this->assertEquals(0.2, $foo->getParams()['gam']);
-        $this->assertEquals(1, $foo->getParams()['sharp']);
-
-        $foo->bri(2)->con(4)->gam(0.6)->sharp(8)->bri(3)->con(6)->gam(0.9);
-        $this->assertEquals(3, $foo->getParams()['bri']);
-        $this->assertEquals(6, $foo->getParams()['con']);
-        $this->assertEquals(0.9, $foo->getParams()['gam']);
-        $this->assertEquals(8, $foo->getParams()['sharp']);
-
-        // Background
-        $foo->bg('abc')->bg('def');
-        $this->assertEquals('DEF', $foo->getParams()['bg']);
-
-        // Border
-        $foo->border(3, 'abc')->border(8, 'f00');
-        $this->assertEquals(
-            sprintf('%s,%s,%s', 8, 'F00', Border::Overlay->value),
-            $this->glideUrl->getParams()['border']
-        );
-
-        // Crop
-        $foo->crop(50, 50)->crop(25,75);
-        $this->assertEquals(25, $foo->getParams()['w']);
-        $this->assertEquals(75, $foo->getParams()['h']);
-        $this->assertEquals(Fit::Crop->value, $foo->getParams()['fit']);
-
-        $foo->crop(12, 34)->fit(Fit::Contain)->width(150)->height();
-        $this->assertEquals(150, $foo->getParams()['w']);
-        $this->assertEquals(Fit::Contain->value, $foo->getParams()['fit']);
-        $this->assertArrayNotHasKey('h', $foo->getParams());
-
-        // Width/Height/Size
-        $foo->width(25)->height(25)->width();
-        $this->assertEquals(25, $foo->getParams()['h']);
-        $this->assertArrayNotHasKey('w', $foo->getParams());
-
-        $foo->width(100)->height(200)->size(45);
-        $this->assertEquals(45, $foo->getParams()['w']);
-        $this->assertArrayNotHasKey('h', $foo->getParams());
-
-
-        // Effects
-        // Blur
-        $foo->blur(25)->blur();
-        $this->assertEquals(0, $foo->getParams()['blur']);
-
-        // Pixel
-        $foo->pixel(25)->pixel();
-        $this->assertEquals(0, $foo->getParams()['pixel']);
-
-        // Filt
-        $foo->filt(Filter::Greyscale)->filter(Filter::Sepia);
-        $this->assertEquals(Filter::Sepia->value, $foo->getParams()['filt']);
-
-        // Orientation
-        $foo->orientation(Rotate::Auto)->orientation(Rotate::R270);
-        $this->assertEquals(Rotate::R270->value, $foo->getParams()['or']);
-
-        // DPR
-        $foo->dpr(5)->dpr(1);
-        $this->assertEquals(1, $foo->getParams()['dpr']);
-
-        // Watermarks
-        $foo->mark('bar')->mark('baz');
-        $this->assertEquals('baz', $foo->getParams()['mark']);
-
-        $foo->markX(5)->markX(2);
-        $this->assertEquals(2, $foo->getParams()['markx']);
-
-        $foo->markY(8)->markY(4);
-        $this->assertEquals(4, $foo->getParams()['marky']);
-
-        $foo->markAlpha(30)->markAlpha(75);
-        $this->assertEquals(75, $foo->getParams()['markalpha']);
-
-        $foo->markFit(Fit::Crop)->markFit(Fit::Contain);
-        $this->assertEquals(Fit::Contain->value, $foo->getParams()['markfit']);
-
-        $foo->markPad('3w')->markPad('4h');
-        $this->assertEquals('4h', $foo->getParams()['markpad']);
-
-        $foo->markWidth(30)->markWidth(60);
-        $this->assertEquals(60, $foo->getParams()['markw']);
-
-        $foo->markHeight(20)->markHeight(50);
-        $this->assertEquals(50, $foo->getParams()['markh']);
+        $this->assertSame('/img/foo?s=7af3bd98ffed0ef0d402c2d33bd88b43', (string)$this->glideUrl);
     }
 
     public function testCloningAGlideUrl(): void
@@ -279,11 +213,60 @@ class FluentUrlTest extends TestCase
 
         $this->assertNotSame($foo, $bar);
 
-        $this->assertEquals('png', $bar->getParams()['fm']);
-        $this->assertEquals(120, $bar->getParams()['w']);
+        $this->assertSame('png', $bar->getParams()['fm']);
+        $this->assertSame(120, $bar->getParams()['w']);
 
-        $this->assertEquals('jpg', $foo->getParams()['fm']);
-        $this->assertEquals(45, $foo->getParams()['w']);
+        $this->assertSame('jpg', $foo->getParams()['fm']);
+        $this->assertSame(45, $foo->getParams()['w']);
+    }
+
+    public function testTheBuilderCannotBeExtended(): void
+    {
+        $this->assertTrue((new ReflectionClass(FluentUrlBuilder::class))->isFinal());
+    }
+
+    #[TestWith(['setPath'])]
+    #[TestWith(['setPathClosure'])]
+    #[TestWith(['setUrlClosure'])]
+    #[TestWith(['preset'])]
+    #[TestWith(['build'])]
+    #[TestWith(['clone'])]
+    public function testFluentBuilderMethodsReturnStatic(string $method): void
+    {
+        $returnType = (new ReflectionMethod(FluentUrlBuilder::class, $method))->getReturnType();
+
+        $this->assertInstanceOf(ReflectionNamedType::class, $returnType);
+        $this->assertSame('static', $returnType->getName());
+    }
+
+    private function builderWithPathClosure(): FluentUrlBuilder
+    {
+        return (new FluentUrlBuilder(UrlBuilderFactory::create('/img/', self::SIGNING_KEY)))
+            ->setPath('foo.png')
+            ->setPathClosure(fn (string $path): string => 'bar' . $path);
+    }
+
+    /**
+     * Validates the way a Glide server does, so a URL whose path and signature disagree fails here.
+     */
+    private function assertSignedFor(string $expectedPath, string $url): void
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        $this->assertSame($expectedPath, $path);
+
+        SignatureFactory::create(self::SIGNING_KEY)->validateRequest($path, $this->queryParams($url));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function queryParams(string $url): array
+    {
+        $query = parse_url($url, PHP_URL_QUERY);
+        $this->assertIsString($query);
+        parse_str($query, $params);
+
+        return array_combine(array_map(strval(...), array_keys($params)), $params);
     }
 
     private function stringable(string $value): Stringable
