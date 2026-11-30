@@ -53,9 +53,9 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
 - `src/Concerns/WritesParams.php` is a private helper trait mixed into `FluentUrlBuilder`. Its
   `setOrClearParam()` writes a parameter, or removes it for `null`, and its `clamp()` holds a number to a range.
   Every setter writes through it; no trait under `src/Can/` writes `$buildParams` directly.
-- `src/Values/` holds two final value types, `Colour` and `Dimension`. Each is built by a static `parse()` that
-  throws `InvalidColourException` or `InvalidDimensionException`, and exposes what Glide receives as `->value`.
-  `Colour` accepts Glide's colour names (`Colour::NAMES`) and its four hex formats, whose leading alpha digits are
+- `src/Values/` holds two final value types, `Color` and `Dimension`. Each is built by a static `parse()` that
+  throws `InvalidColorException` or `InvalidDimensionException`, and exposes what Glide receives as `->value`.
+  `Color` accepts Glide's colour names (`Color::NAMES`) and its four hex formats, whose leading alpha digits are
   decimal. `Dimension` accepts a non-negative integer or a relative value (`50w`). `HasBackground`, `HasBorder`
   and `HasWatermarks` use them.
 - `src/Enums/` holds string-backed enums (`Fit`, `Crop`, `Border`, `Position` and others), with PascalCase case
@@ -84,6 +84,11 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   `tests/Unit/ExceptionHierarchyTest.php` pins every exception to its parent. Each fails until a new enum, enum
   case or exception is added to it.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
+- Public names (classes, methods, parameters, enum cases and constants) follow Glide's spelling, which is
+  American: `Color`, `InvalidColorException`, `$color`, `Position::Center`. This is a deliberate exception to
+  British identifiers, because named arguments make parameter names part of the API and an enum case should read
+  like the value it writes. Where Glide's own value is British, the name follows it (`Filter::Greyscale` writes
+  `greyscale`). Comments, docblocks, exception messages and private names stay British.
 - Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
 - Declare native types for every parameter, return value, property and constant; every fluent method returns
   `static`, in the traits and in `FluentUrlBuilder` alike.
