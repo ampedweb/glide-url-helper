@@ -339,7 +339,7 @@ class WatermarksTest extends TestCase
 
     public function testMarkPosCanBeCleared(): void
     {
-        $this->glideUrl->markPos(Position::Centre)->markPos();
+        $this->glideUrl->markPos(Position::Center)->markPos();
         $this->assertArrayNotHasKey('markpos', $this->glideUrl->getParams());
     }
 
@@ -351,35 +351,35 @@ class WatermarksTest extends TestCase
 
     public function testAClearedMarkPosRendersTheWatermarkBottomRight(): void
     {
-        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markPos();
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center)->markPos();
 
         $this->assertWatermarkSpans($this->render(), 160, 80);
     }
 
     public function testACentredWatermarkRendersInTheCentre(): void
     {
-        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre);
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center);
 
         $this->assertWatermarkSpans($this->render(), 80, 40);
     }
 
     public function testACentredWatermarkIsMovedByMarkX(): void
     {
-        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markX(50);
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center)->markX(50);
 
         $this->assertWatermarkSpans($this->render(), 130, 40);
     }
 
     public function testACentredWatermarkIsMovedDownByMarkY(): void
     {
-        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre)->markY(20);
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center)->markY(20);
 
         $this->assertWatermarkSpans($this->render(), 80, 60);
     }
 
     public function testMarkPadOverridesMarkXAndMarkY(): void
     {
-        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Centre);
+        $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center);
         $this->glideUrl->markX(50)->markY(20)->markPad(10);
 
         $this->assertWatermarkSpans($this->render(), 90, 50);

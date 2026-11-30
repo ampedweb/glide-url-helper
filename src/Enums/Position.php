@@ -15,7 +15,7 @@ enum Position: string
     case TopRight = 'top-right';
     case Left = 'left';
     case Right = 'right';
-    case Centre = 'center';
+    case Center = 'center';
     case BottomLeft = 'bottom-left';
     case Bottom = 'bottom';
     case BottomRight = 'bottom-right';

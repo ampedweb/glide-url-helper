@@ -38,7 +38,7 @@ enum Crop: string
      * Select "centre" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
-    case Centre = 'crop-center';
+    case Center = 'crop-center';
 
     /**
      * Select "centre right" crop position

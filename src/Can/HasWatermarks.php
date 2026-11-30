@@ -152,7 +152,7 @@ trait HasWatermarks
      *                                       - Position::Top (`top`),
      *                                       - Position::TopRight (`top-right`),
      *                                       - Position::Left (`left`),
-     *                                       - Position::Centre (`center`),
+     *                                       - Position::Center (`center`),
      *                                       - Position::Right (`right`),
      *                                       - Position::BottomLeft (`bottom-left`),
      *                                       - Position::Bottom (`bottom`),
