@@ -88,7 +88,7 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   messages and test names alike (`Color`, `$color`, `Position::Center`, "is not a Glide color"). This overrides
   any preference for British spelling in code. Named arguments make parameter names part of the public API, so a
   British name that ships becomes a breaking change to fix. Where Glide's own name or value is British, keep
-  Glide's spelling (`Filter::Greyscale` writes `greyscale`). Markdown docs (`README.md`, `CHANGELOG.md`,
+  Glide's spelling (`Filter::Greyscale` writes `greyscale`). Markdown docs (this file, `README.md`, `CHANGELOG.md`,
   `docs/`) stay British.
 - Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
 - Declare native types for every parameter, return value, property and constant; every fluent method returns
