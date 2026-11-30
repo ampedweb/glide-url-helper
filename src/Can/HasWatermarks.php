@@ -94,7 +94,7 @@ trait HasWatermarks
      * Sets how far the watermark is away from the left and right edges of the image.
      *
      * Set in pixels, or using relative dimensions. With `markpos` set to `center`, it moves the watermark right of
-     * the centre.
+     * the center.
      *
      * If $dimension is null, the parameter is removed
      *
@@ -112,7 +112,7 @@ trait HasWatermarks
      * Sets how far the watermark is away from the top and bottom edges of the image.
      *
      * Set in pixels, or using relative dimensions. With `markpos` set to `center`, it moves the watermark below
-     * the centre.
+     * the center.
      *
      * If $dimension is null, the parameter is removed.
      *

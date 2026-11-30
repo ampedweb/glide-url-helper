@@ -139,9 +139,42 @@ Depends on: Stages 1 and 2 (the documents describe the renamed code).
   `HasColourParser`/`parseColour()` line, and the new Changed entry naming `InvalidColourException` as the old name.
   No match names `Colour::`, `Values\Colour`, `::Centre` or a `Centre` case; `grep -n '^## \[3.0.0\] - 2026-11-30' CHANGELOG.md` matches once.
 
-### Stage 4 `scaffold`: merge to dev and main, then push both [OUTSIDE CHECKOUT: push]
+### Stage 4 `tdd`: American spelling throughout the code
 
-Depends on: Stage 3.
+Depends on: Stage 3. Added 2026-11-30 at the user's request, after Stages 1 to 3 were committed: code in this repo
+follows American English, as is the PHP convention, and existing code is brought in line before the re-tag.
+
+- Scope: identifiers, comments, docblocks and exception messages in `src` and `tests`. Markdown docs (README,
+  CHANGELOG, plans) stay British. `Filter::Greyscale` and its value `greyscale` stay, because the value is Glide's.
+- The sweep (`grep -rniE 'colour|centre|centred|recognises|initialised' src tests`, after a wider search for
+  `-our`, `-ise`, `-yse`, `-ogue`, `-lled`, `-ence` and `grey` forms found nothing else) lists: `colour`,
+  `colours`, `coloured`, `true-colour`, `centre`, `centred`, `recognises`, `initialised`, across comments, the
+  messages `"%s" is not a Glide colour: expected a colour name, ...`, `A border of colour "%s" needs a width.` and
+  `A border of width "%s" needs a colour.`, the private names `$borderColour`, `$glideColour` and
+  `GlideServer::WATERMARK_COLOUR`, test method names, data provider names and test parameters.
+- Red: `tests/Unit/BorderTest.php:74,82` expect `needs a color.` and `A border of color "red"`, and
+  `tests/Unit/ColorTest.php:172` expects `'"nope" is not a Glide color: expected a color name'`. Watch them fail on
+  the British message.
+- Green: change the three messages in `src/Values/Color.php` and `src/Can/HasBorder.php`.
+- Refactor, staying green: the comments, docblocks, private names, test method names, data providers and test
+  parameters listed above.
+- Evidence: the suite and PHPStan pass on PHP 8.5 and 8.4; `grep -rniE 'colour|centre|centred|recognis|initialis' src tests`
+  prints nothing. Parity: the Stage 1 script's URLs are byte-identical, and the messages differ only by
+  `colour` becoming `color`.
+
+### Stage 5 `scaffold`: record the American English convention in CLAUDE.md
+
+Depends on: Stage 4.
+
+- Replace the Stage 3 bullet in `CLAUDE.md` Conventions with one saying code in this repo (identifiers, comments,
+  docblocks, exception messages) uses American English, as is the PHP convention; Markdown docs stay British; a
+  name or value Glide spells the British way keeps Glide's spelling (`Filter::Greyscale`, `greyscale`).
+- Proving check: `grep -n 'American English' CLAUDE.md` matches the new bullet, and
+  `grep -nE 'stay British' CLAUDE.md` matches only its Markdown-docs clause.
+
+### Stage 6 `scaffold`: merge to dev and main, then push both [OUTSIDE CHECKOUT: push]
+
+Depends on: Stage 5.
 
 - Run the full suite and PHPStan once more on the feature branch.
 - `git checkout dev && git merge --no-ff feature/color-spelling`, so the feature keeps a merge commit as the earlier
@@ -150,11 +183,11 @@ Depends on: Stage 3.
 - **[OUTSIDE CHECKOUT]** `git push origin dev main`. Ordinary pushes, with no force.
 - Proving check: `git ls-remote origin refs/heads/dev refs/heads/main` matches `git rev-parse dev main`.
 - Gate: wait for the GitHub Actions run on the pushed `main` commit (`gh run watch <id> --exit-status`) to finish
-  green before Stage 5. A red run stops the plan, and I report it before touching the tag.
+  green before Stage 7. A red run stops the plan, and I report it before touching the tag.
 
-### Stage 5 `scaffold`: replace the v3.0.0 tag and GitHub release [OUTSIDE CHECKOUT: GitHub writes]
+### Stage 7 `scaffold`: replace the v3.0.0 tag and GitHub release [OUTSIDE CHECKOUT: GitHub writes]
 
-Depends on: Stage 4.
+Depends on: Stage 6.
 
 1. Save the current release body to the scratchpad as a backup (local).
 2. Build the new body: the same intro paragraph, the new 3.0.0 changelog section unwrapped into one line per entry
@@ -166,16 +199,16 @@ Depends on: Stage 4.
 6. **[OUTSIDE CHECKOUT]** `git push origin v3.0.0`.
 7. **[OUTSIDE CHECKOUT]** `gh release create v3.0.0 --verify-tag --latest --title "v3.0.0 - league/glide 4.2, PHP 8.4 and enums" --notes-file <new body>`.
 
-- Between steps 4 and 6 the push webhook can make Packagist drop v3.0.0 for a moment; Stage 6 confirms it returns.
+- Between steps 4 and 6 the push webhook can make Packagist drop v3.0.0 for a moment; Stage 8 confirms it returns.
 - Deviation from the CLAUDE.md release steps: the 3.0.0 date changes on the feature branch rather than in a
   release commit on `dev`, because this re-tags an existing section rather than moving `## Unreleased` entries.
 - Proving check, by read-back: `git ls-remote origin refs/tags/v3.0.0` equals `git rev-parse main`;
   `gh release view v3.0.0 --json tagName,isDraft,name,body` shows the new body; `gh release list` marks v3.0.0
   `Latest`.
 
-### Stage 6 `scaffold`: confirm Packagist serves the new commit [OUTSIDE CHECKOUT: read-only]
+### Stage 8 `scaffold`: confirm Packagist serves the new commit [OUTSIDE CHECKOUT: read-only]
 
-Depends on: Stage 5.
+Depends on: Stage 7.
 
 - Poll `https://repo.packagist.org/p2/ampedweb/glide-url-helper.json` until v3.0.0's `source.reference` and
   `dist.reference` equal the new `main` SHA, for up to 15 minutes, because the CDN caches the metadata.
@@ -187,7 +220,6 @@ Depends on: Stage 5.
 ## Out of scope
 
 - `Filter::Greyscale`, kept because it matches Glide's British value `greyscale`.
-- British prose in comments, docblocks and exception messages, private local variables, and test method names.
 - Historical text: the 2.x names in the CHANGELOG's Removed section, and `docs/plans/v3-review-fixes.md` and
   `v3-loose-ends.md`.
 - laravel-glide-in-a-box and its docs. If it uses `InvalidColourException` or `colour:` against 3.x, it needs its own
@@ -205,7 +237,9 @@ Depends on: Stage 5.
 ## Approval (2026-11-30)
 
 - Approved by the user.
-- Commit choice: one commit per stage for Stages 1 to 3. Stages 4 to 6 make no commits of their own.
+- Commit choice: one commit per stage for Stages 1 to 5. Stages 6 to 8 make no commits of their own.
+- Stages 4 and 5 were added at the user's request on 2026-11-30, with the scope and timing chosen in a form:
+  code including comments and messages, brought in line before the re-tag.
 - Parallel: not asked, because every stage depends on the one before it.
 - The commit choice covers the initial implementation of each stage only. Follow-up work (review feedback,
   refactors, fixes) lands as ordinary follow-up commits, never as an amend.

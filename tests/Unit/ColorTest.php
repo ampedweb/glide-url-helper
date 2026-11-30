@@ -15,7 +15,7 @@ class ColorTest extends TestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public static function rgbHexColours(): array
+    public static function rgbHexColors(): array
     {
         return [
             'three digits' => ['fff', 'FFF'],
@@ -23,16 +23,16 @@ class ColorTest extends TestCase
         ];
     }
 
-    #[DataProvider('rgbHexColours')]
-    public function testParsesAnRgbHexColourInUpperCase(string $colour, string $expected): void
+    #[DataProvider('rgbHexColors')]
+    public function testParsesAnRgbHexColorInUpperCase(string $color, string $expected): void
     {
-        $this->assertSame($expected, Color::parse($colour)->value);
+        $this->assertSame($expected, Color::parse($color)->value);
     }
 
     /**
      * @return array<string, array{string, string}>
      */
-    public static function argbHexColours(): array
+    public static function argbHexColors(): array
     {
         return [
             'one decimal alpha digit and three hex digits' => ['5abc', '5ABC'],
@@ -40,16 +40,16 @@ class ColorTest extends TestCase
         ];
     }
 
-    #[DataProvider('argbHexColours')]
-    public function testParsesAnArgbHexColourWithDecimalAlphaInUpperCase(string $colour, string $expected): void
+    #[DataProvider('argbHexColors')]
+    public function testParsesAnArgbHexColorWithDecimalAlphaInUpperCase(string $color, string $expected): void
     {
-        $this->assertSame($expected, Color::parse($colour)->value);
+        $this->assertSame($expected, Color::parse($color)->value);
     }
 
     /**
      * @return array<string, array{string}>
      */
-    public static function hexAlphaColours(): array
+    public static function hexAlphaColors(): array
     {
         return [
             'AFFF' => ['AFFF'],
@@ -58,16 +58,16 @@ class ColorTest extends TestCase
         ];
     }
 
-    #[DataProvider('hexAlphaColours')]
-    public function testThrowsForAnAlphaWrittenInHexDigits(string $colour): void
+    #[DataProvider('hexAlphaColors')]
+    public function testThrowsForAnAlphaWrittenInHexDigits(string $color): void
     {
         $this->expectException(InvalidColorException::class);
-        $this->expectExceptionMessage(sprintf('"%s"', $colour));
+        $this->expectExceptionMessage(sprintf('"%s"', $color));
 
-        Color::parse($colour);
+        Color::parse($color);
     }
 
-    public function testThrowsForAHexColourFollowedByANewline(): void
+    public function testThrowsForAHexColorFollowedByANewline(): void
     {
         $this->expectException(InvalidColorException::class);
 
@@ -77,7 +77,7 @@ class ColorTest extends TestCase
     /**
      * @return array<string, array{string}>
      */
-    public static function acceptedHexColours(): array
+    public static function acceptedHexColors(): array
     {
         return [
             'three digits, lower case' => ['fff'],
@@ -93,16 +93,16 @@ class ColorTest extends TestCase
         ];
     }
 
-    #[DataProvider('acceptedHexColours')]
-    public function testEveryAcceptedHexColourMatchesAGlidePattern(string $colour): void
+    #[DataProvider('acceptedHexColors')]
+    public function testEveryAcceptedHexColorMatchesAGlidePattern(string $color): void
     {
-        $this->assertTrue(self::matchesAGlidePattern(Color::parse($colour)->value));
+        $this->assertTrue(self::matchesAGlidePattern(Color::parse($color)->value));
     }
 
     /**
      * @return array<string, array{string}>
      */
-    public static function rejectedHexLikeColours(): array
+    public static function rejectedHexLikeColors(): array
     {
         return [
             'one digit' => ['f'],
@@ -124,41 +124,41 @@ class ColorTest extends TestCase
         ];
     }
 
-    #[DataProvider('rejectedHexLikeColours')]
-    public function testEveryRejectedHexLikeColourMatchesNoGlidePattern(string $colour): void
+    #[DataProvider('rejectedHexLikeColors')]
+    public function testEveryRejectedHexLikeColorMatchesNoGlidePattern(string $color): void
     {
-        $this->assertFalse(self::matchesAGlidePattern($colour));
+        $this->assertFalse(self::matchesAGlidePattern($color));
 
         $this->expectException(InvalidColorException::class);
 
-        Color::parse($colour);
+        Color::parse($color);
     }
 
-    public function testEveryColourNameResolvesThroughGlide(): void
+    public function testEveryColorNameResolvesThroughGlide(): void
     {
-        $glideColour = new GlideColor('fff');
+        $glideColor = new GlideColor('fff');
 
         foreach (Color::NAMES as $name) {
-            $this->assertNotNull($glideColour->getHexFromColorName($name), $name);
+            $this->assertNotNull($glideColor->getHexFromColorName($name), $name);
             $this->assertSame($name, Color::parse($name)->value);
         }
     }
 
     // The test above proves each listed name is one Glide knows; this one fails when a name is dropped from the list.
-    public function testTheColourNameListHoldsEveryNameGlideKnew(): void
+    public function testTheColorNameListHoldsEveryNameGlideKnew(): void
     {
         $this->assertCount(141, array_unique(Color::NAMES));
     }
 
-    public function testParsesAColourNameInLowerCase(): void
+    public function testParsesAColorNameInLowerCase(): void
     {
         $this->assertSame('aliceblue', Color::parse('AliceBlue')->value);
     }
 
-    private static function matchesAGlidePattern(string $colour): bool
+    private static function matchesAGlidePattern(string $color): bool
     {
         foreach ([GlideColor::SHORT_RGB, GlideColor::SHORT_ARGB, GlideColor::LONG_RGB, GlideColor::LONG_ARGB] as $pattern) {
-            if (preg_match($pattern, $colour) === 1) {
+            if (preg_match($pattern, $color) === 1) {
                 return true;
             }
         }
@@ -166,10 +166,10 @@ class ColorTest extends TestCase
         return false;
     }
 
-    public function testThrowsNamingTheValueForAnUnknownColour(): void
+    public function testThrowsNamingTheValueForAnUnknownColor(): void
     {
         $this->expectException(InvalidColorException::class);
-        $this->expectExceptionMessage('"nope"');
+        $this->expectExceptionMessage('"nope" is not a Glide color: expected a color name');
 
         Color::parse('nope');
     }

@@ -135,7 +135,7 @@ trait HasCrop
     }
 
     /**
-     * Glide falls back to a centred crop when either offset or the zoom is above 100, so each is clamped to the
+     * Glide falls back to a centered crop when either offset or the zoom is above 100, so each is clamped to the
      * range Glide reads rather than left to be ignored.
      *
      * @throws InvalidCropException

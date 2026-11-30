@@ -189,7 +189,7 @@ class FluentUrlTest extends TestCase
         $this->assertStringContainsString('fm=webp', $url);
     }
 
-    public function testBuiltParamsArrayIsInitialised(): void
+    public function testBuiltParamsArrayIsInitialized(): void
     {
         $this->assertSame([], $this->glideUrl->getParams());
     }

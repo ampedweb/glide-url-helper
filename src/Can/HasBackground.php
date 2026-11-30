@@ -13,9 +13,9 @@ use AmpedWeb\GlideUrl\Values\Color;
 trait HasBackground
 {
     /**
-     * Sets the background colour of the image.
+     * Sets the background color of the image.
      *
-     * See {@link https://glide.thephpleague.com/4.0/api/colors/} for the colour formats Glide reads.
+     * See {@link https://glide.thephpleague.com/4.0/api/colors/} for the color formats Glide reads.
      *
      * @param string|null $color No argument removes the parameter.
      *
@@ -29,7 +29,7 @@ trait HasBackground
     }
 
     /**
-     * Sets the background colour of the image.  Alias of bg().
+     * Sets the background color of the image.  Alias of bg().
      *
      * @throws InvalidColorException
      * @see HasBackground::bg()

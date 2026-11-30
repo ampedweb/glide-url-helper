@@ -356,21 +356,21 @@ class WatermarksTest extends TestCase
         $this->assertWatermarkSpans($this->render(), 160, 80);
     }
 
-    public function testACentredWatermarkRendersInTheCentre(): void
+    public function testACenteredWatermarkRendersInTheCenter(): void
     {
         $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center);
 
         $this->assertWatermarkSpans($this->render(), 80, 40);
     }
 
-    public function testACentredWatermarkIsMovedByMarkX(): void
+    public function testACenteredWatermarkIsMovedByMarkX(): void
     {
         $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center)->markX(50);
 
         $this->assertWatermarkSpans($this->render(), 130, 40);
     }
 
-    public function testACentredWatermarkIsMovedDownByMarkY(): void
+    public function testACenteredWatermarkIsMovedDownByMarkY(): void
     {
         $this->glideUrl->mark(GlideServer::WATERMARK_PATH)->markPos(Position::Center)->markY(20);
 
@@ -404,7 +404,7 @@ class WatermarksTest extends TestCase
     }
 
     /**
-     * A point past the image edge has no colour to compare, and GD warns when asked for one.
+     * A point past the image edge has no color to compare, and GD warns when asked for one.
      */
     private function assertNotRedAt(GdImage $image, int $x, int $y): void
     {

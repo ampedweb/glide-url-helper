@@ -68,18 +68,18 @@ class BorderTest extends TestCase
         $this->assertArrayNotHasKey('border', $this->glideUrl->getParams());
     }
 
-    public function testBorderWithAWidthAndNoColourThrows(): void
+    public function testBorderWithAWidthAndNoColorThrows(): void
     {
         $this->expectException(InvalidColorException::class);
-        $this->expectExceptionMessage('A border of width "8" needs a colour.');
+        $this->expectExceptionMessage('A border of width "8" needs a color.');
 
         $this->glideUrl->border(8);
     }
 
-    public function testBorderWithAColourAndNoWidthThrows(): void
+    public function testBorderWithAColorAndNoWidthThrows(): void
     {
         $this->expectException(InvalidDimensionException::class);
-        $this->expectExceptionMessage('A border of colour "red" needs a width.');
+        $this->expectExceptionMessage('A border of color "red" needs a width.');
 
         $this->glideUrl->border(null, 'red');
     }
@@ -151,7 +151,7 @@ class BorderTest extends TestCase
         );
     }
 
-    public function testBorderSetsTheCorrectColourValue(): void
+    public function testBorderSetsTheCorrectColorValue(): void
     {
         $this->glideUrl->border(5, 'fff');
         $this->assertSame(
