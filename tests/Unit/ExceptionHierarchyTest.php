@@ -7,7 +7,7 @@ namespace AmpedWeb\GlideUrl\Tests\Unit;
 use AmpedWeb\GlideUrl\Exceptions\GlideUrlException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidBorderException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidCropException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidCropPositionException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
@@ -39,7 +39,7 @@ class ExceptionHierarchyTest extends TestCase
         GlideUrlException::class => Exception::class,
         InvalidBorderException::class => GlideUrlException::class,
         InvalidBorderMethodException::class => InvalidBorderException::class,
-        InvalidColourException::class => GlideUrlException::class,
+        InvalidColorException::class => GlideUrlException::class,
         InvalidCropException::class => GlideUrlException::class,
         InvalidCropPositionException::class => InvalidCropException::class,
         InvalidDimensionException::class => GlideUrlException::class,

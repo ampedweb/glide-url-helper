@@ -17,7 +17,7 @@ enum Crop: string
     case TopLeft = 'crop-top-left';
 
     /**
-     * Select "top centre" crop position
+     * Select "top center" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
     case Top = 'crop-top';
@@ -29,19 +29,19 @@ enum Crop: string
     case TopRight = 'crop-top-right';
 
     /**
-     * Select "centre left" crop position
+     * Select "center left" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
     case Left = 'crop-left';
 
     /**
-     * Select "centre" crop position
+     * Select "center" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
-    case Centre = 'crop-center';
+    case Center = 'crop-center';
 
     /**
-     * Select "centre right" crop position
+     * Select "center right" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
     case Right = 'crop-right';
@@ -53,7 +53,7 @@ enum Crop: string
     case BottomLeft = 'crop-bottom-left';
 
     /**
-     * Select "bottom centre" crop position
+     * Select "bottom center" crop position
      * @see \AmpedWeb\GlideUrl\Can\HasCrop::cropToPosition()
      */
     case Bottom = 'crop-bottom';

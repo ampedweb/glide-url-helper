@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Values;
 
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 
 /**
- * A colour in one of the formats Glide reads: a colour name, three or six hex digits (RGB), one decimal digit and
+ * A color in one of the formats Glide reads: a color name, three or six hex digits (RGB), one decimal digit and
  * three hex digits, or two decimal digits and six hex digits. The leading decimal digits are the alpha, read by
  * Glide as tenths or hundredths of full opacity, which is why a hex digit there is rejected.
  *
  * A name is stored in lower case and hex digits in upper case.
  */
-final class Colour
+final class Color
 {
     /**
-     * The colour names Glide recognises, the same set as its own lookup table.
+     * The color names Glide recognizes, the same set as its own lookup table.
      */
     public const array NAMES = [
         'aliceblue',
@@ -168,31 +168,31 @@ final class Colour
     private const string HEX_PATTERN = '/^(?:[0-9a-f]{3}|[0-9][0-9a-f]{3}|[0-9a-f]{6}|[0-9]{2}[0-9a-f]{6})\z/i';
 
     /**
-     * @param string $value The colour as Glide receives it.
+     * @param string $value The color as Glide receives it.
      */
     private function __construct(public readonly string $value)
     {
     }
 
     /**
-     * @throws InvalidColourException If the colour is in none of the accepted formats.
+     * @throws InvalidColorException If the color is in none of the accepted formats.
      */
-    public static function parse(string $colour): self
+    public static function parse(string $color): self
     {
-        $name = strtolower($colour);
+        $name = strtolower($color);
 
         if (in_array($name, self::NAMES, true)) {
             return new self($name);
         }
 
-        if (preg_match(self::HEX_PATTERN, $colour) === 1) {
-            return new self(strtoupper($colour));
+        if (preg_match(self::HEX_PATTERN, $color) === 1) {
+            return new self(strtoupper($color));
         }
 
-        throw new InvalidColourException(sprintf(
-            '"%s" is not a Glide colour: expected a colour name, three or six hex digits, one decimal digit and '
+        throw new InvalidColorException(sprintf(
+            '"%s" is not a Glide color: expected a color name, three or six hex digits, one decimal digit and '
             . 'three hex digits, or two decimal digits and six hex digits.',
-            $colour,
+            $color,
         ));
     }
 }

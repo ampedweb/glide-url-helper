@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Exceptions\InvalidBorderMethodException;
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 use AmpedWeb\GlideUrl\Exceptions\InvalidDimensionException;
 use AmpedWeb\GlideUrl\Enums\Border;
 use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
@@ -41,7 +41,7 @@ class BorderTest extends TestCase
 
     public function testBorderRejectsAHexAlphaDigitThatGlideCannotRead(): void
     {
-        $this->expectException(InvalidColourException::class);
+        $this->expectException(InvalidColorException::class);
 
         $this->glideUrl->border(8, 'afff');
     }
@@ -68,18 +68,18 @@ class BorderTest extends TestCase
         $this->assertArrayNotHasKey('border', $this->glideUrl->getParams());
     }
 
-    public function testBorderWithAWidthAndNoColourThrows(): void
+    public function testBorderWithAWidthAndNoColorThrows(): void
     {
-        $this->expectException(InvalidColourException::class);
-        $this->expectExceptionMessage('A border of width "8" needs a colour.');
+        $this->expectException(InvalidColorException::class);
+        $this->expectExceptionMessage('A border of width "8" needs a color.');
 
         $this->glideUrl->border(8);
     }
 
-    public function testBorderWithAColourAndNoWidthThrows(): void
+    public function testBorderWithAColorAndNoWidthThrows(): void
     {
         $this->expectException(InvalidDimensionException::class);
-        $this->expectExceptionMessage('A border of colour "red" needs a width.');
+        $this->expectExceptionMessage('A border of color "red" needs a width.');
 
         $this->glideUrl->border(null, 'red');
     }
@@ -89,8 +89,8 @@ class BorderTest extends TestCase
         $this->glideUrl->border(5, 'red');
 
         try {
-            $this->glideUrl->border(colour: 'blue');
-            $this->fail("border(colour: 'blue') did not throw.");
+            $this->glideUrl->border(color: 'blue');
+            $this->fail("border(color: 'blue') did not throw.");
         } catch (InvalidDimensionException) {
             $this->assertSame(['border' => '5,red,overlay'], $this->glideUrl->getParams());
         }
@@ -151,7 +151,7 @@ class BorderTest extends TestCase
         );
     }
 
-    public function testBorderSetsTheCorrectColourValue(): void
+    public function testBorderSetsTheCorrectColorValue(): void
     {
         $this->glideUrl->border(5, 'fff');
         $this->assertSame(

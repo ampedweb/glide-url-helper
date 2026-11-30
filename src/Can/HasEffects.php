@@ -8,7 +8,7 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidFilterException;
 use AmpedWeb\GlideUrl\Enums\Filter;
 
 /**
- * Blur, pixelation and colour filters. With no argument each setter removes its parameter, and Glide then skips
+ * Blur, pixelation and color filters. With no argument each setter removes its parameter, and Glide then skips
  * that effect.
  *
  * @link https://glide.thephpleague.com/4.0/api/effects/

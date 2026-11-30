@@ -16,9 +16,9 @@ use RuntimeException;
  * Renders a builder URL through a real Glide server on the GD driver, the way an application serving the URL
  * would: the signature is checked first, then the image is made from a generated source.
  *
- * The source is a 200x100 PNG served at TestCase::IMAGE_PATH, coloured by position (red rises left to right,
+ * The source is a 200x100 PNG served at TestCase::IMAGE_PATH, colored by position (red rises left to right,
  * green top to bottom, blue is fixed at 128), so that adjustments change pixels. The watermark is a 40x20
- * PNG of solid red (0xFF0000) served at WATERMARK_PATH, a colour the source never contains.
+ * PNG of solid red (0xFF0000) served at WATERMARK_PATH, a color the source never contains.
  */
 final class GlideServer
 {
@@ -28,7 +28,7 @@ final class GlideServer
     private const int SOURCE_HEIGHT = 100;
     private const int WATERMARK_WIDTH = 40;
     private const int WATERMARK_HEIGHT = 20;
-    private const int WATERMARK_COLOUR = 0xFF0000;
+    private const int WATERMARK_COLOR = 0xFF0000;
 
     private readonly Server $server;
 
@@ -109,7 +109,7 @@ final class GlideServer
             for ($y = 0; $y < self::SOURCE_HEIGHT; $y++) {
                 $red = intdiv($x * 255, self::SOURCE_WIDTH - 1);
                 $green = intdiv($y * 255, self::SOURCE_HEIGHT - 1);
-                // A true-colour GD image takes a colour as 0xRRGGBB. Red stops short of 255 where green is 0
+                // A true-color GD image takes a color as 0xRRGGBB. Red stops short of 255 where green is 0
                 // and blue is 128, so the watermark's pure red never occurs here.
                 imagesetpixel($image, $x, $y, ($red << 16) | ($green << 8) | 128);
             }
@@ -127,7 +127,7 @@ final class GlideServer
             0,
             self::WATERMARK_WIDTH - 1,
             self::WATERMARK_HEIGHT - 1,
-            self::WATERMARK_COLOUR
+            self::WATERMARK_COLOR
         );
 
         return $image;

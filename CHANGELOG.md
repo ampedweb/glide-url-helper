@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-## [3.0.0] - 2026-11-28
+## [3.0.0] - 2026-11-30
 ### Added
 - Each enum has a `tryParse()` method, which returns the case for a case or its string value,
   or `null` when the string matches no case.
@@ -40,12 +40,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `fit()`, `bg()`, `background()`, `border()` and `cropToBoundingBox()` can be called with no
   argument, which removes their parameter. `cropToBoundingBox()` with some of its four
   arguments but not all throws `InvalidCropException`. `border()` with a width but no colour
-  throws `InvalidColourException`, and with a colour but no width throws
+  throws `InvalidColorException`, and with a colour but no width throws
   `InvalidDimensionException`.
-- `AmpedWeb\GlideUrl\Values\Colour` and `AmpedWeb\GlideUrl\Values\Dimension` validate a
-  colour and a dimension the way the setters do. `Colour::parse()` and `Dimension::parse()`
-  return an object whose `value` is what Glide receives, or throw `InvalidColourException` or
-  `InvalidDimensionException`. `Colour::NAMES` lists the 141 colour names Glide recognises.
+- `AmpedWeb\GlideUrl\Values\Color` and `AmpedWeb\GlideUrl\Values\Dimension` validate a
+  colour and a dimension the way the setters do. `Color::parse()` and `Dimension::parse()`
+  return an object whose `value` is what Glide receives, or throw `InvalidColorException` or
+  `InvalidDimensionException`. `Color::NAMES` lists the 141 colour names Glide recognises.
 - Every exception the library throws has a message that names the rejected value.
 
 ### Changed
@@ -74,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`blur(0)`). These setters used to write a value instead:
   - `markPos()` wrote `center`. Glide's default is `bottom-right`, so a watermark whose
     position was set with `markPos()` and no argument now renders in the bottom-right corner
-    instead of the centre. To keep it centred, call `markPos(Position::Centre)`.
+    instead of the centre. To keep it centred, call `markPos(Position::Center)`.
   - `bri()`, `con()`, `sharp()` and `blur()` wrote 0, and `gam()` wrote 1.0, as did their
     aliases `brightness()`, `contrast()`, `sharpen()` and `gamma()`. With the parameter absent
     and no server default or preset setting it, Glide skips the adjustment. On Glide's GD
@@ -97,10 +97,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `markPad()` throw `InvalidDimensionException` for a negative dimension, which used to be sent
   as its magnitude (`-5` as `5`). Zero is still accepted. To upgrade, pass the value without
   its sign.
-- `bg()`, `background()` and `border()` throw `InvalidColourException` for a hex colour whose
+- `bg()`, `background()` and `border()` throw `InvalidColorException` for a hex colour whose
   alpha is written in hex digits, such as `AFFF`, `ABCD` or `FFFFFFAA`. Glide reads the alpha
   as one or two decimal digits, so it did not read these as written. To upgrade, write the
   alpha in decimal digits: `5FFF` or `50FFFFFF` for white at half opacity.
+- `InvalidColourException` is renamed `InvalidColorException`, and the `$colour` parameter of
+  `bg()`, `background()` and `border()` is renamed `$color`, to match Glide's spelling. A named
+  argument `colour:` raises `Error: Unknown named parameter $colour`. A `catch` or `instanceof`
+  naming `InvalidColourException` raises no error but never matches, so check those by hand. To
+  upgrade, catch `InvalidColorException` (or `GlideUrlException`) and pass `color:`.
 - `markFit()` accepts only the fits Glide's watermark code honours: `contain`, `max`,
   `stretch`, `crop` and the nine crop positions. `fill` and `fill-max`, which Glide ignored for
   a watermark, now throw `InvalidMarkFitException`, as does the new `cover`. To upgrade, use
@@ -126,7 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `Border`: `OVERLAY`, `SHRINK`, `EXPAND` become `Overlay`, `Shrink`, `Expand`.
     - `Crop` and `Position`: `TOP_LEFT`, `TOP`, `TOP_RIGHT`, `LEFT`, `CENTER`, `RIGHT`,
       `BOTTOM_LEFT`, `BOTTOM`, `BOTTOM_RIGHT` become `TopLeft`, `Top`, `TopRight`, `Left`,
-      `Centre`, `Right`, `BottomLeft`, `Bottom`, `BottomRight`. The values stay `center` and
+      `Center`, `Right`, `BottomLeft`, `Bottom`, `BottomRight`. The values stay `center` and
       `crop-center`.
     - `Filter`: `GREYSCALE`, `SEPIA` become `Greyscale`, `Sepia`.
     - `Fit`: `CONTAIN`, `CROP`, `FILL`, `FILL_MAX`, `MAX`, `STRETCH` become `Contain`, `Crop`,
@@ -160,11 +165,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `$MARKPOS_TOP_LEFT`, `$MARKPOS_TOP`, `$MARKPOS_TOP_RIGHT`, `$MARKPOS_LEFT`,
     `$MARKPOS_CENTER`, `$MARKPOS_RIGHT`, `$MARKPOS_BOTTOM_LEFT`, `$MARKPOS_BOTTOM`,
     `$MARKPOS_BOTTOM_RIGHT` become `Position::TopLeft`, `Position::Top`, `Position::TopRight`,
-    `Position::Left`, `Position::Centre`, `Position::Right`, `Position::BottomLeft`,
+    `Position::Left`, `Position::Center`, `Position::Right`, `Position::BottomLeft`,
     `Position::Bottom`, `Position::BottomRight`.
 - The traits `HasColourParser` and `HasDimensionParser`, with their protected methods such as
   `parseColour()` and `parseDimension()`, and the `$colours` property. To upgrade, use
-  `Colour::parse()`, `Dimension::parse()` and `Colour::NAMES`.
+  `Color::parse()`, `Dimension::parse()` and `Color::NAMES`.
 
 ### Fixed
 - Nullable parameters are now declared explicitly (`?int $width = null`), removing the
@@ -185,7 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that edge. To keep a centred crop, pass 50. A zoom of `NAN` throws `InvalidCropException`.
 - A relative dimension loses its leading zeros, so `'007w'` is sent as `'7w'`, which Glide can
   read.
-- A hex colour or a dimension followed by a newline throws `InvalidColourException` or
+- A hex colour or a dimension followed by a newline throws `InvalidColorException` or
   `InvalidDimensionException`, where it used to be accepted and sent with the newline. To
   upgrade, trim the value before passing it.
 

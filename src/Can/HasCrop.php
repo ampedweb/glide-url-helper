@@ -40,7 +40,7 @@ trait HasCrop
      *                              - Crop::Top ('crop-top'),
      *                              - Crop::TopRight ('crop-top-right'),
      *                              - Crop::Left ('crop-left'),
-     *                              - Crop::Centre ('crop-center'), the same as `crop()`,
+     *                              - Crop::Center ('crop-center'), the same as `crop()`,
      *                              - Crop::Right ('crop-right'),
      *                              - Crop::BottomLeft ('crop-bottom-left'),
      *                              - Crop::Bottom ('crop-bottom'),
@@ -135,7 +135,7 @@ trait HasCrop
     }
 
     /**
-     * Glide falls back to a centred crop when either offset or the zoom is above 100, so each is clamped to the
+     * Glide falls back to a centered crop when either offset or the zoom is above 100, so each is clamped to the
      * range Glide reads rather than left to be ignored.
      *
      * @throws InvalidCropException

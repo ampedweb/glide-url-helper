@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Can;
 
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
-use AmpedWeb\GlideUrl\Values\Colour;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
+use AmpedWeb\GlideUrl\Values\Color;
 
 /**
  * @link https://glide.thephpleague.com/4.0/api/background/
@@ -13,29 +13,29 @@ use AmpedWeb\GlideUrl\Values\Colour;
 trait HasBackground
 {
     /**
-     * Sets the background colour of the image.
+     * Sets the background color of the image.
      *
-     * See {@link https://glide.thephpleague.com/4.0/api/colors/} for the colour formats Glide reads.
+     * See {@link https://glide.thephpleague.com/4.0/api/colors/} for the color formats Glide reads.
      *
-     * @param string|null $colour No argument removes the parameter.
+     * @param string|null $color No argument removes the parameter.
      *
-     * @throws InvalidColourException
+     * @throws InvalidColorException
      */
-    public function bg(?string $colour = null): static
+    public function bg(?string $color = null): static
     {
-        $this->setOrClearParam('bg', $colour === null ? null : Colour::parse($colour)->value);
+        $this->setOrClearParam('bg', $color === null ? null : Color::parse($color)->value);
 
         return $this;
     }
 
     /**
-     * Sets the background colour of the image.  Alias of bg().
+     * Sets the background color of the image.  Alias of bg().
      *
-     * @throws InvalidColourException
+     * @throws InvalidColorException
      * @see HasBackground::bg()
      */
-    public function background(?string $colour = null): static
+    public function background(?string $color = null): static
     {
-        return $this->bg($colour);
+        return $this->bg($color);
     }
 }

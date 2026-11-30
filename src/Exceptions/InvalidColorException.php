@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Exceptions;
 
 
-class InvalidColourException extends GlideUrlException
+class InvalidColorException extends GlideUrlException
 {
 
 }

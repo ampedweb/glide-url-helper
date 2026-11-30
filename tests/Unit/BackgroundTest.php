@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Enums\Fit;
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
@@ -29,9 +29,9 @@ class BackgroundTest extends TestCase
         $this->assertSame('0123CDEF', $this->glideUrl->getParams()['bg']);
     }
 
-    public function testBgRejectsAColourGlideCannotReadAndNamesIt(): void
+    public function testBgRejectsAColorGlideCannotReadAndNamesIt(): void
     {
-        $this->expectException(InvalidColourException::class);
+        $this->expectException(InvalidColorException::class);
         $this->expectExceptionMessage('"nope"');
 
         $this->glideUrl->bg('nope');
@@ -46,7 +46,7 @@ class BackgroundTest extends TestCase
         $padding = imagecolorsforindex($image, (int) imagecolorat($image, 0, 50));
 
         // Glide repeats the three hex digits, so ABC is read as ABCABC, and the alpha digit 5 is half opacity,
-        // 63 on GD's scale where 127 is transparent. A colour Glide cannot read leaves the padding transparent.
+        // 63 on GD's scale where 127 is transparent. A color Glide cannot read leaves the padding transparent.
         $this->assertSame(['red' => 0xAB, 'green' => 0xCA, 'blue' => 0xBC, 'alpha' => 63], $padding);
     }
 
