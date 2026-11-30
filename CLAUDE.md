@@ -84,11 +84,12 @@ still completes; the run ends "OK, but there were issues!" and lists where each 
   `tests/Unit/ExceptionHierarchyTest.php` pins every exception to its parent. Each fails until a new enum, enum
   case or exception is added to it.
 - Record user-visible changes in `CHANGELOG.md` (Keep a Changelog format, semantic versioning).
-- Public names (classes, methods, parameters, enum cases and constants) follow Glide's spelling, which is
-  American: `Color`, `InvalidColorException`, `$color`, `Position::Center`. This is a deliberate exception to
-  British identifiers, because named arguments make parameter names part of the API and an enum case should read
-  like the value it writes. Where Glide's own value is British, the name follows it (`Filter::Greyscale` writes
-  `greyscale`). Comments, docblocks, exception messages and private names stay British.
+- Code is written in American English, as is the PHP convention: identifiers, comments, docblocks, exception
+  messages and test names alike (`Color`, `$color`, `Position::Center`, "is not a Glide color"). This overrides
+  any preference for British spelling in code. Named arguments make parameter names part of the public API, so a
+  British name that ships becomes a breaking change to fix. Where Glide's own name or value is British, keep
+  Glide's spelling (`Filter::Greyscale` writes `greyscale`). Markdown docs (`README.md`, `CHANGELOG.md`,
+  `docs/`) stay British.
 - Every PHP file starts with `<?php`, a blank line, then `declare(strict_types=1);`, in `src` and `tests` alike.
 - Declare native types for every parameter, return value, property and constant; every fluent method returns
   `static`, in the traits and in `FluentUrlBuilder` alike.
