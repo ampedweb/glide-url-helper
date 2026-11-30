@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AmpedWeb\GlideUrl\Values;
 
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 
 /**
  * A colour in one of the formats Glide reads: a colour name, three or six hex digits (RGB), one decimal digit and
@@ -13,7 +13,7 @@ use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
  *
  * A name is stored in lower case and hex digits in upper case.
  */
-final class Colour
+final class Color
 {
     /**
      * The colour names Glide recognises, the same set as its own lookup table.
@@ -175,24 +175,24 @@ final class Colour
     }
 
     /**
-     * @throws InvalidColourException If the colour is in none of the accepted formats.
+     * @throws InvalidColorException If the colour is in none of the accepted formats.
      */
-    public static function parse(string $colour): self
+    public static function parse(string $color): self
     {
-        $name = strtolower($colour);
+        $name = strtolower($color);
 
         if (in_array($name, self::NAMES, true)) {
             return new self($name);
         }
 
-        if (preg_match(self::HEX_PATTERN, $colour) === 1) {
-            return new self(strtoupper($colour));
+        if (preg_match(self::HEX_PATTERN, $color) === 1) {
+            return new self(strtoupper($color));
         }
 
-        throw new InvalidColourException(sprintf(
+        throw new InvalidColorException(sprintf(
             '"%s" is not a Glide colour: expected a colour name, three or six hex digits, one decimal digit and '
             . 'three hex digits, or two decimal digits and six hex digits.',
-            $colour,
+            $color,
         ));
     }
 }

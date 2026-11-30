@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AmpedWeb\GlideUrl\Tests\Unit;
 
 use AmpedWeb\GlideUrl\Enums\Fit;
-use AmpedWeb\GlideUrl\Exceptions\InvalidColourException;
+use AmpedWeb\GlideUrl\Exceptions\InvalidColorException;
 use AmpedWeb\GlideUrl\Tests\Support\GlideServer;
 use AmpedWeb\GlideUrl\Tests\TestCase;
 
@@ -31,7 +31,7 @@ class BackgroundTest extends TestCase
 
     public function testBgRejectsAColourGlideCannotReadAndNamesIt(): void
     {
-        $this->expectException(InvalidColourException::class);
+        $this->expectException(InvalidColorException::class);
         $this->expectExceptionMessage('"nope"');
 
         $this->glideUrl->bg('nope');
